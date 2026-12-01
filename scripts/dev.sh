@@ -33,7 +33,9 @@ if [ ! -f "$BACKEND_DIR/.env" ]; then
   cp "$BACKEND_DIR/.env.example" "$BACKEND_DIR/.env"
 fi
 
-# Variables added after a developer's .env was created, and the retired MinIO ones
+# Variables added after a developer's .env was created, and the retired MinIO ones.
+# A missing final newline would glue the first appended variable onto the last existing line.
+[ -n "$(tail -c 1 "$BACKEND_DIR/.env")" ] && echo >> "$BACKEND_DIR/.env"
 while IFS= read -r line; do
   key="${line%%=*}"
   grep -q "^$key=" "$BACKEND_DIR/.env" || echo "$line" >> "$BACKEND_DIR/.env"
@@ -51,6 +53,7 @@ ADMIN_PASSWORD_IS_NEW=false
 [ -z "$(grep '^APP_DEFAULT_ADMIN_PASSWORD=' "$BACKEND_DIR/.env" | cut -d'=' -f2-)" ] && ADMIN_PASSWORD_IS_NEW=true
 ensure_secret APP_JWT_SECRET "$(openssl rand -hex 32)"
 ensure_secret GARAGE_RPC_SECRET "$(openssl rand -hex 32)"
+ensure_secret GARAGE_ADMIN_TOKEN "$(openssl rand -hex 32)"
 ensure_secret STORAGE_ACCESS_KEY "GK$(openssl rand -hex 12)"
 ensure_secret STORAGE_SECRET_KEY "$(openssl rand -hex 32)"
 ensure_secret APP_DEFAULT_ADMIN_EMAIL "admin@cevicheria-salazar.com"
@@ -75,7 +78,10 @@ until docker exec salazar-cevicheria-postgres-1 pg_isready -U salazar -d salazar
   sleep 1
 done
 
-"$ROOT_DIR/scripts/garage-init.sh"
+# Run one at a time with --no-deps so each step's output and exit code reach this script
+echo "==> Inicializando Garage y subiendo las fotos de ejemplo..."
+docker compose -f "$ROOT_DIR/docker-compose.dev.yml" run --rm --no-deps --build --quiet-build garage-init
+docker compose -f "$ROOT_DIR/docker-compose.dev.yml" run --rm --no-deps seed-images
 
 echo "==> Iniciando el backend (log: $BACKEND_LOG)..."
 (

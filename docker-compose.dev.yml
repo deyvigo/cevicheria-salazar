@@ -22,12 +22,43 @@ services:
     image: dxflrs/garage:v1.0.1
     environment:
       GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:-}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:-}
+    # The admin API (3903) stays inside the compose network: only garage-init talks to it
     ports:
       - "3900:3900" # S3 API
       - "3902:3902" # public web endpoint (images)
     volumes:
       - ./docker/garage/garage.toml:/etc/garage.toml:ro
       - garage_dev_data:/var/lib/garage
+
+  garage-init:
+    build: ./docker/garage/init
+    image: salazar-garage-init:dev
+    depends_on:
+      - garage
+    environment:
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:-}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-platos}
+    restart: "no"
+
+  seed-images:
+    image: amazon/aws-cli:2.22.0
+    depends_on:
+      garage-init:
+        condition: service_completed_successfully
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-}
+      AWS_DEFAULT_REGION: garage
+    volumes:
+      - ./seed-images/products:/seed:ro
+    # No --delete: the bucket also holds images uploaded from /admin
+    command: >-
+      --endpoint-url http://garage:3900 s3 sync /seed s3://${STORAGE_BUCKET:-platos}/seed-images/products/
+      --content-type image/webp --no-progress
+    restart: "no"
 
 volumes:
   postgis_dev_data:
