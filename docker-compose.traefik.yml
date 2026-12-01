@@ -1,0 +1,28 @@
+# Traefik routing on top of docker-compose.prod.yml; needs the external Docker network "proxy" where Traefik runs
+
+services:
+  api:
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.salazar-api.rule=Host(`${API_DOMAIN}`)
+      - traefik.http.routers.salazar-api.entrypoints=websecure
+      - traefik.http.routers.salazar-api.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}
+      - traefik.http.services.salazar-api.loadbalancer.server.port=8080
+
+  garage:
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.salazar-media.rule=Host(`${MEDIA_DOMAIN}`)
+      - traefik.http.routers.salazar-media.entrypoints=websecure
+      - traefik.http.routers.salazar-media.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}
+      - traefik.http.services.salazar-media.loadbalancer.server.port=3902
+
+networks:
+  proxy:
+    external: true
