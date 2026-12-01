@@ -79,7 +79,7 @@ Imagen propia en `docker/garage/init/` (Alpine con `curl` y `jq`, script `init.s
 
 ### Servicio `seed-images`
 
-Contenedor `amazon/aws-cli` en la red del compose, que depende de que `garage-init` termine bien (`service_completed_successfully`). Hace `s3 sync` de `seed-images/products/` contra `http://garage:3900` hacia `s3://platos/seed-images/products/`: solo sube lo que cambió y no usa `--delete`, para no tocar las imágenes subidas desde `/admin`.
+Contenedor `amazon/aws-cli` en la red del compose, que depende de que `garage-init` termine bien (`service_completed_successfully`). Hace `s3 sync` de `seed-images/products/` contra `http://garage:3900` hacia `s3://platos/seed-images/products/`: con `--size-only` solo sube las fotos nuevas o que cambiaron de peso (git reescribe la fecha de los archivos al clonar, cambiar de rama o hacer `pull`, y sin esa opción se volverían a subir todas), y no usa `--delete`, para no tocar las imágenes subidas desde `/admin`.
 
 ### `scripts/dev.sh`
 
