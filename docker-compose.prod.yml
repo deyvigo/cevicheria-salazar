@@ -3,8 +3,8 @@
 
 services:
   api:
-    build: ./backend
-    image: salazar-api:latest
+    # Published by .github/workflows/backend.yml: latest or sha-<commit>
+    image: ghcr.io/deyvigo/cevicheria-salazar/api:${API_IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     depends_on:
