@@ -12,14 +12,14 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-      garage:
-        condition: service_started
+      garage-init:
+        condition: service_completed_successfully
     networks:
       - internal
 
   postgres:
-    build: ./docker/postgres
-    image: salazar-postgis:16
+    # Published by .github/workflows/infra-images.yml
+    image: ghcr.io/deyvigo/cevicheria-salazar/postgis:${INFRA_IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       POSTGRES_DB: salazar
@@ -47,9 +47,26 @@ services:
     restart: unless-stopped
     environment:
       GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
     volumes:
       - ./docker/garage/garage.prod.toml:/etc/garage.toml:ro
       - garage_data:/var/lib/garage
+    networks:
+      - internal
+
+  garage-init:
+    # Published by .github/workflows/infra-images.yml; idempotent, so it runs on every up -d and exits
+    image: ghcr.io/deyvigo/cevicheria-salazar/garage-init:${INFRA_IMAGE_TAG:-latest}
+    restart: "no"
+    depends_on:
+      - garage
+    environment:
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+      GARAGE_CAPACITY_BYTES: 20000000000
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-platos}
+      MEDIA_DOMAIN: ${MEDIA_DOMAIN:-}
     networks:
       - internal
 

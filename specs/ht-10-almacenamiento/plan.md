@@ -75,7 +75,7 @@ Imagen propia en `docker/garage/init/` (Alpine con `curl` y `jq`, script `init.s
 3. Si la clave no existe (`GET /v1/key?id=...` distinto de `200`), `POST /v1/key/import` con `STORAGE_ACCESS_KEY` y `STORAGE_SECRET_KEY`.
 4. Si el bucket no existe (`GET /v1/bucket?globalAlias=platos` distinto de `200`), `POST /v1/bucket`.
 5. `POST /v1/bucket/allow` (lectura, escritura y dueño para la clave) y `PUT /v1/bucket?id=...` con `websiteAccess` habilitado (ya idempotentes).
-6. Si se define `MEDIA_DOMAIN`, agrega ese alias global al bucket (lo que en producción hace hoy `garage-init-prod.sh`).
+6. Si se define `MEDIA_DOMAIN`, agrega ese alias global al bucket (producción usa este mismo contenedor, publicado como imagen).
 
 ### Servicio `seed-images`
 

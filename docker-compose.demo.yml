@@ -1,0 +1,21 @@
+# Test server with sample dishes and photos, on top of docker-compose.prod.yml; the images come from .github/workflows/infra-images.yml
+
+services:
+  api:
+    environment:
+      SPRING_PROFILES_ACTIVE: prod,demo
+
+  seed-images:
+    image: ghcr.io/deyvigo/cevicheria-salazar/seed-images:${INFRA_IMAGE_TAG:-latest}
+    restart: "no"
+    depends_on:
+      garage-init:
+        condition: service_completed_successfully
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY}
+      AWS_DEFAULT_REGION: garage
+      STORAGE_ENDPOINT: http://garage:3900
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-platos}
+    networks:
+      - internal
