@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/button';
+import { Input } from '@/components/input';
 import { useAuth } from '@/context/auth-context';
 import { useCartStore } from '@/features/carrito/cart-store';
 import { OrderSummary } from '@/features/carrito/components/order-summary';
@@ -15,6 +16,8 @@ import { useDeliveryCost } from '@/features/checkout/use-delivery-cost';
 import { AddressDialog } from '@/features/perfil/components/address-dialog';
 import { useAddresses } from '@/features/perfil/use-addresses';
 
+const PHONE_PATTERN = /^9[0-9]{8}$/;
+
 export function DeliveryStepPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -23,6 +26,8 @@ export function DeliveryStepPage() {
   const setDeliveryType = useCheckoutStore((state) => state.setDeliveryType);
   const selectedAddressId = useCheckoutStore((state) => state.selectedAddressId);
   const selectAddress = useCheckoutStore((state) => state.selectAddress);
+  const contactPhone = useCheckoutStore((state) => state.contactPhone);
+  const setContactPhone = useCheckoutStore((state) => state.setContactPhone);
   const startedAsVisitor = useCheckoutStore((state) => state.startedAsVisitor);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -49,17 +54,19 @@ export function DeliveryStepPage() {
     delivery = cost.data ? cost.data.price : 'loading';
   }
   const notCovered = hasSelection && cost.data?.covered === false;
-  const canContinue = !isDelivery || (hasSelection && cost.data?.covered === true);
+  const phoneValue = contactPhone ?? user?.phone ?? '';
+  const phoneValid = PHONE_PATTERN.test(phoneValue.trim());
+  const canContinue = phoneValid && (!isDelivery || (hasSelection && cost.data?.covered === true));
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
-      <h1 className="font-display text-[32px] leading-10 font-semibold text-ink">Entrega</h1>
+      <h1 className="font-display text-title-lg text-ink">Entrega</h1>
       <CheckoutStepper currentStep="delivery" isAuthenticated={user !== null && !startedAsVisitor} />
       <div className="grid items-start gap-6 md:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-4">
           <DeliveryTypeSelector value={deliveryType} onChange={setDeliveryType} />
           {isDelivery ? (
-            <h2 className="font-display text-[24px] leading-8 font-semibold text-ink">Mis direcciones</h2>
+            <h2 className="font-display text-title-md text-ink">Mis direcciones</h2>
           ) : null}
           {isDelivery ? (
             <AddressOptionList
@@ -74,13 +81,26 @@ export function DeliveryStepPage() {
           ) : null}
           {hasSelection && cost.isError ? (
             <div role="alert" className="flex flex-col items-start gap-3">
-              <p className="text-base text-ink-muted">No pudimos calcular el costo de delivery.</p>
+              <p className="text-body text-ink-muted">No pudimos calcular el costo de delivery.</p>
               <Button variant="secondary" onClick={() => void cost.refetch()}>
                 Reintentar
               </Button>
             </div>
           ) : null}
           {notCovered ? <CoverageNotice /> : null}
+          <h2 className="font-display text-title-md text-ink">Contacto</h2>
+          <Input
+            label="Número de contacto"
+            name="contactPhone"
+            type="tel"
+            inputMode="numeric"
+            maxLength={9}
+            placeholder="987654321"
+            hint="Te llamaremos a este número si hay algún problema con tu pedido."
+            error={phoneValue.trim() !== '' && !phoneValid ? 'Ingresa un teléfono de 9 dígitos que empiece con 9.' : undefined}
+            value={phoneValue}
+            onChange={(event) => setContactPhone(event.target.value)}
+          />
         </div>
         <aside className="sticky top-24 border-l border-border pl-6">
           <OrderSummary summary={summary} delivery={delivery}>
@@ -90,7 +110,7 @@ export function DeliveryStepPage() {
               </Button>
               <Link
                 to="/cart"
-                className="text-center text-base font-bold text-ink underline focus-visible:shadow-focus focus-visible:outline-none"
+                className="text-center text-button text-ink underline focus-visible:shadow-focus focus-visible:outline-none"
               >
                 Volver al carrito
               </Link>

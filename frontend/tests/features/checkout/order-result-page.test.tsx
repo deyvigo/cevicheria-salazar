@@ -31,6 +31,8 @@ const paid: checkoutApi.Order = {
   deliveryType: 'ENTREGA',
   paymentMethod: 'ONLINE',
   subtotal: 60,
+  discount: 0,
+  couponCode: null,
   deliveryPrice: 8.5,
   total: 68.5,
   items: [{ productId: 1, name: 'Ceviche clásico', unitPrice: 30, quantity: 2, lineTotal: 60 }],
@@ -40,7 +42,10 @@ const paid: checkoutApi.Order = {
   cashAmount: null,
   change: null,
   customerName: 'María Quispe',
-  deliveryStatus: 'EN_PREPARACION',
+  contactPhone: '987654321',
+  deliveryStatus: 'PENDIENTE',
+  deliveryReason: null,
+  refundStatus: null,
   address: { label: 'Casa', text: 'Av. Arequipa 123, Lince', reference: 'Puerta verde' },
   purchasedAt: '2026-11-07T19:30:00Z',
   paidAt: '2026-11-07T19:35:00Z',
@@ -123,7 +128,7 @@ describe('OrderResultPage', () => {
       });
       renderPage();
 
-      expect(await screen.findByText('Pagarás con Yape al recoger tu pedido.')).toBeInTheDocument();
+      expect(await screen.findByText('Pagarás con billetera virtual (Yape o Plin) al recoger tu pedido.')).toBeInTheDocument();
     });
 
     it('no vuelve a consultar el pedido', async () => {
@@ -162,7 +167,7 @@ describe('OrderResultPage', () => {
       expect(await screen.findByText('Recibimos tu pago')).toBeInTheDocument();
       expect(screen.getByText('María Quispe')).toBeInTheDocument();
       expect(screen.getByText('Pagado')).toBeInTheDocument();
-      expect(screen.getByText('En preparación')).toBeInTheDocument();
+      expect(screen.getByText('Pendiente')).toBeInTheDocument();
       expect(screen.getByText('Entrega a domicilio')).toBeInTheDocument();
       expect(screen.getByText('Casa: Av. Arequipa 123, Lince')).toBeInTheDocument();
       expect(screen.getByText('Referencia: Puerta verde')).toBeInTheDocument();

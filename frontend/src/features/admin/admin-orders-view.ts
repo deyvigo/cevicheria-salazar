@@ -1,3 +1,4 @@
+import { limaDay } from '@/lib/lima-dates';
 import type {
   DeliveryType,
   OrderListParams,
@@ -9,7 +10,20 @@ import type {
 } from '@/features/admin/admin-order-api';
 
 export const SORT_FIELDS: OrderSortField[] = ['code', 'date', 'customer', 'zone', 'total', 'deliveryStatus'];
-export const STAGES: StageFilter[] = ['ACTIVE', 'EN_PREPARACION', 'EN_CAMINO', 'ENTREGADO', 'ALL'];
+export const STAGES: StageFilter[] = [
+  'ACTIVE',
+  'PENDIENTE',
+  'CONFIRMADO',
+  'EN_PREPARACION',
+  'LISTO_PARA_RECOGER',
+  'LISTO_PARA_ENVIO',
+  'EN_CAMINO',
+  'ENTREGADO',
+  'RECHAZADO',
+  'CANCELADO',
+  'FALLIDO',
+  'ALL',
+];
 export const RANGES = ['all', 'today', 'yesterday', 'week', 'custom'] as const;
 export type RangePreset = (typeof RANGES)[number];
 
@@ -23,6 +37,7 @@ export interface OrdersView {
   payment: PaymentFilter | '';
   paymentStatus: PaymentStatus | '';
   zone: string;
+  coupon: string;
   range: RangePreset;
   from: string;
   to: string;
@@ -38,6 +53,7 @@ export const DEFAULT_VIEW: OrdersView = {
   payment: '',
   paymentStatus: '',
   zone: '',
+  coupon: '',
   range: 'all',
   from: '',
   to: '',
@@ -63,6 +79,7 @@ export function parseView(params: URLSearchParams): OrdersView {
     payment: oneOf(params.get('payment'), ['', 'ONLINE', 'EFECTIVO', 'YAPE'] as const, ''),
     paymentStatus: oneOf(params.get('paymentStatus'), ['', 'PAGADO', 'PENDIENTE_COBRO'] as const, ''),
     zone: params.get('zone') ?? '',
+    coupon: params.get('coupon')?.trim().toUpperCase() ?? '',
     range,
     from: date('from'),
     to: date('to'),
@@ -91,16 +108,9 @@ export function hasActiveFilters(view: OrdersView): boolean {
     view.payment !== '' ||
     view.paymentStatus !== '' ||
     view.zone !== '' ||
+    view.coupon !== '' ||
     view.range !== 'all'
   );
-}
-
-const LIMA_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' });
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-// Lima has no daylight saving, so stepping by 24 hours always lands on the previous calendar day
-function limaDay(now: Date, daysAgo = 0): string {
-  return LIMA_DAY.format(new Date(now.getTime() - daysAgo * DAY_MS));
 }
 
 export function dateRange(view: Pick<OrdersView, 'range' | 'from' | 'to'>, now = new Date()): { from?: string; to?: string } {
@@ -129,6 +139,7 @@ export function toQuery(view: OrdersView, now = new Date()): OrderListParams {
     payment: view.payment || undefined,
     paymentStatus: view.paymentStatus || undefined,
     zone: view.zone || undefined,
+    coupon: view.coupon || undefined,
     ...dateRange(view, now),
   };
 }

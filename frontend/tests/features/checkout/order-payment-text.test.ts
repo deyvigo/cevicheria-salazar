@@ -9,6 +9,8 @@ const base: Order = {
   deliveryType: 'ENTREGA',
   paymentMethod: 'CONTRAENTREGA',
   subtotal: 60,
+  discount: 0,
+  couponCode: null,
   deliveryPrice: 8.5,
   total: 68.5,
   items: [],
@@ -18,7 +20,10 @@ const base: Order = {
   cashAmount: 100,
   change: 31.5,
   customerName: 'María Quispe',
-  deliveryStatus: 'EN_PREPARACION',
+  contactPhone: '987654321',
+  deliveryStatus: 'PENDIENTE',
+  deliveryReason: null,
+  refundStatus: null,
   address: null,
   purchasedAt: '2026-11-07T19:30:00Z',
   paidAt: null,
@@ -34,11 +39,11 @@ describe('order-payment-text', () => {
       'Pagarás en efectivo al recibir tu pedido.',
     );
     expect(collectionSummary({ ...base, collectionMethod: 'YAPE', cashAmount: null, change: null })).toBe(
-      'Pagarás con Yape al recibir tu pedido.',
+      'Pagarás con billetera virtual (Yape o Plin) al recibir tu pedido.',
     );
     expect(
       collectionSummary({ ...base, deliveryType: 'RECOJO', collectionMethod: 'YAPE', cashAmount: null, change: null }),
-    ).toBe('Pagarás con Yape al recoger tu pedido.');
+    ).toBe('Pagarás con billetera virtual (Yape o Plin) al recoger tu pedido.');
   });
 
   it('el pago en línea se describe sin detalle de cobro', () => {

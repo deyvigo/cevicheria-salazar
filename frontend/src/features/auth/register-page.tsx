@@ -15,6 +15,7 @@ import { GoogleLoginButton } from './components/google-login-button';
 import { passwordSchema } from './password-schema';
 import { rememberReturnPath, returnPathFromState } from './return-path';
 import { useRegister } from './use-auth-mutations';
+import { NOTICE_POSITION } from '@/components/notice-position';
 
 const registerSchema = z
   .object({
@@ -73,7 +74,7 @@ export function RegisterPage() {
   return (
     <AuthShell imageSide="right" branded>
       <form onSubmit={handleSubmit(onSubmit)} className="flex w-full max-w-[340px] flex-col gap-5" noValidate>
-        <h1 className="font-display text-[26px] leading-8 font-semibold text-ink">Crea tu cuenta</h1>
+        <h1 className="font-display text-title-lg text-ink">Crea tu cuenta</h1>
 
         <GoogleLoginButton />
 
@@ -102,7 +103,7 @@ export function RegisterPage() {
           {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
         </Button>
 
-        <p className="text-center text-sm text-ink-muted">
+        <p className="text-center text-body-sm text-ink-muted">
           ¿Ya tienes cuenta?{' '}
           <Link
             to="/iniciar-sesion"
@@ -115,7 +116,7 @@ export function RegisterPage() {
       </form>
 
       {registered ? (
-        <div className="fixed right-6 bottom-6">
+        <div className={NOTICE_POSITION}>
           <Notification variant="success" title="Tu cuenta fue creada" message="Ya puedes empezar a pedir." />
         </div>
       ) : null}

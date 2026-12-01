@@ -62,6 +62,18 @@ public class ApiExceptionHandler {
                 .body(ApiError.of(HttpStatus.NOT_FOUND.value(), "No encontrado", ex.getMessage()));
     }
 
+    @ExceptionHandler(ReviewNotFoundException.class)
+    public ResponseEntity<ApiError> handleReviewNotFound(ReviewNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiError.of(HttpStatus.NOT_FOUND.value(), "No encontrado", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ReviewNotAllowedException.class)
+    public ResponseEntity<ApiError> handleReviewNotAllowed(ReviewNotAllowedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiError.of(HttpStatus.FORBIDDEN.value(), "Prohibido", ex.getMessage()));
+    }
+
     @ExceptionHandler(AddressNotFoundException.class)
     public ResponseEntity<ApiError> handleAddressNotFound(AddressNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -72,6 +84,18 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> handleCategoryNotFound(CategoryNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiError.of(HttpStatus.NOT_FOUND.value(), "No encontrado", ex.getMessage()));
+    }
+
+    @ExceptionHandler(CouponNotFoundException.class)
+    public ResponseEntity<ApiError> handleCouponNotFound(CouponNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiError.of(HttpStatus.NOT_FOUND.value(), "No encontrado", ex.getMessage()));
+    }
+
+    @ExceptionHandler(CouponInUseException.class)
+    public ResponseEntity<ApiError> handleCouponInUse(CouponInUseException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiError.of(HttpStatus.CONFLICT.value(), "Conflicto", ex.getMessage()));
     }
 
     @ExceptionHandler(DeliveryZoneNotFoundException.class)
@@ -163,6 +187,13 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> handleSessionExpired(SessionExpiredException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiError.of(HttpStatus.UNAUTHORIZED.value(), "No autenticado", ex.getMessage()));
+    }
+
+    // The reason travels in "error" so the client can tell an expired code from a wrong one
+    @ExceptionHandler(CouponNotApplicableException.class)
+    public ResponseEntity<ApiError> handleCouponNotApplicable(CouponNotApplicableException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ApiError.of(HttpStatus.UNPROCESSABLE_ENTITY.value(), ex.getReason().name(), ex.getMessage()));
     }
 
     @ExceptionHandler(TooManyAttemptsException.class)

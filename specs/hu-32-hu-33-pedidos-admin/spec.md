@@ -3,6 +3,8 @@
 **Épica**: [E6. Panel de administración](../../docs/epicas.md#e6)
 **Estado**: Hecha
 
+> HU-26 ([`specs/hu-26-estado-del-pedido`](../hu-26-estado-del-pedido/spec.md)) reemplaza los tres estados de esta spec por el flujo completo de 10 estados, con rutas distintas para Recojo y Entrega, aceptación manual y avisos al cliente. Lo que esta spec dice sobre "tres estados", "Recojo con los mismos textos" y "sin notificar al cliente" ya no aplica.
+
 ## Objetivo
 
 Que el Administrador vea en la sección **Pedidos** del panel los pedidos comprados, que la lista se actualice sola cuando entra un pedido o cambia uno (HU-32), y que pueda avanzar la etapa de entrega de cada pedido para que el cliente vea su avance (HU-33). Ambas historias comparten pantalla, endpoint y canal de tiempo real, por eso van en una sola spec y una sola rama.
@@ -49,7 +51,7 @@ Administrador con sesión iniciada. Los clientes no acceden a `/admin`.
 
 - **Dado** el campo de búsqueda, **cuando** escribo, **entonces** la tabla se limita a los pedidos cuyo **código** (con o sin el prefijo `SAL-` y sin ceros a la izquierda) o cuyo **nombre de cliente** coincide parcialmente, sin distinguir mayúsculas ni tildes; la búsqueda se aplica tras una breve pausa al escribir.
 - **Dado** el filtro **Estado de entrega**, **cuando** lo uso, **entonces** puedo elegir "Activos" (En preparación y En camino; **valor por defecto**), "En preparación", "En camino", "Entregado" o "Todos".
-- **Dado** los filtros **Tipo** (Todos, Entrega, Recojo), **Pago** (Todos, Online, Efectivo, Yape), **Estado de pago** (Todos, Pagado, Por cobrar) y **Zona** (Todas o una de las zonas existentes), **cuando** los combino, **entonces** la tabla aplica todos a la vez (Y lógico) junto con la búsqueda.
+- **Dado** los filtros **Tipo** (Todos, Entrega, Recojo), **Pago** (Todos, Online, Efectivo, Billetera virtual), **Estado de pago** (Todos, Pagado, Por cobrar) y **Zona** (Todas o una de las zonas existentes), **cuando** los combino, **entonces** la tabla aplica todos a la vez (Y lógico) junto con la búsqueda.
 - **Dado** el filtro **Fecha**, **cuando** lo uso, **entonces** puedo elegir "Hoy", "Ayer", "Últimos 7 días", "Todas" (**por defecto**) o "Personalizado", que muestra dos campos de fecha (**Desde** y **Hasta**, ambos inclusive y opcionales: con uno solo el rango queda abierto del otro lado); los días se cuentan en hora de Lima y se comparan contra la fecha de compra.
 - **Dado** un rango personalizado en el que **Desde** es posterior a **Hasta**, **cuando** intento aplicarlo, **entonces** veo un mensaje de error en los campos y la tabla conserva el filtro anterior.
 - **Dado** que cambio cualquier filtro, la búsqueda o el orden, **cuando** se aplica, **entonces** la tabla vuelve a la página 1.

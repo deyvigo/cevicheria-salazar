@@ -1,8 +1,8 @@
 import type { Page } from '@/features/catalogo/catalog-api';
-import type { DeliveryStatus } from '@/features/perfil/order-api';
+import type { DeliveryStatus, RefundStatus } from '@/features/perfil/order-api';
 import { api } from '@/lib/api';
 
-export type { DeliveryStatus };
+export type { DeliveryStatus, RefundStatus };
 export type DeliveryType = 'ENTREGA' | 'RECOJO';
 export type PaymentMethod = 'ONLINE' | 'CONTRAENTREGA';
 export type CollectionMethod = 'EFECTIVO' | 'YAPE';
@@ -25,6 +25,8 @@ export interface AdminOrderRow {
   total: number;
   cashChange: number | null;
   deliveryStatus: DeliveryStatus;
+  deliveryReason: string | null;
+  refundStatus: RefundStatus | null;
 }
 
 export interface AdminOrderItem {
@@ -42,6 +44,7 @@ export interface AdminOrderDetail {
   items: AdminOrderItem[];
   subtotal: number;
   discount: number;
+  couponCode: string | null;
   deliveryPrice: number;
   cashAmount: number | null;
 }
@@ -55,7 +58,9 @@ export interface OrderListParams {
   type?: DeliveryType;
   payment?: PaymentFilter;
   paymentStatus?: PaymentStatus;
+  refund?: RefundStatus;
   zone?: string;
+  coupon?: string;
   from?: string;
   to?: string;
 }
@@ -65,13 +70,33 @@ export async function listAdminOrders(params: OrderListParams): Promise<Page<Adm
   return data;
 }
 
+export interface CouponOrdersSummary {
+  pendingPayment: number;
+  cancelled: number;
+}
+
+export async function getCouponOrdersSummary(coupon: string): Promise<CouponOrdersSummary> {
+  const { data } = await api.get<CouponOrdersSummary>('/admin/orders/coupon-summary', { params: { coupon } });
+  return data;
+}
+
 export async function getAdminOrder(id: number): Promise<AdminOrderDetail> {
   const { data } = await api.get<AdminOrderDetail>(`/admin/orders/${id}`);
   return data;
 }
 
-export async function advanceAdminOrder(id: number, from: DeliveryStatus): Promise<AdminOrderRow> {
-  const { data } = await api.patch<AdminOrderRow>(`/admin/orders/${id}/delivery-status`, null, { params: { from } });
+export async function changeAdminOrderStatus(
+  id: number,
+  from: DeliveryStatus,
+  to: DeliveryStatus,
+  details: { reason?: string; deliveryCode?: string } = {},
+): Promise<AdminOrderRow> {
+  const { data } = await api.patch<AdminOrderRow>(`/admin/orders/${id}/delivery-status`, { from, to, ...details });
+  return data;
+}
+
+export async function refundAdminOrder(id: number): Promise<AdminOrderRow> {
+  const { data } = await api.patch<AdminOrderRow>(`/admin/orders/${id}/refund`);
   return data;
 }
 

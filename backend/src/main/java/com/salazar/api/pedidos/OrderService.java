@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OrderService {
     private static final int PAGE_SIZE = 10;
+    static final String CANCEL_BY_CUSTOMER = "Cancelado por el cliente";
 
     private final OrderLifecycleService lifecycle;
     private final OrderRepository orderRepository;
@@ -95,8 +96,11 @@ public class OrderService {
                         order.getCode(),
                         namesByOrder.getOrDefault(order.getId(), List.of()),
                         order.getTotal(),
-                        order.getPaidAt() != null ? order.getPaidAt() : order.getCreatedAt(),
-                        order.getDeliveryStatus()))
+                        order.getPurchasedAt(),
+                        order.getDeliveryStatus(),
+                        order.getDeliveryType(),
+                        order.getDeliveryReason(),
+                        order.getRefundStatus()))
                 .toList();
         return new PageResponse<>(items, requested, PAGE_SIZE, result.getTotalElements(), result.getTotalPages());
     }
@@ -130,8 +134,20 @@ public class OrderService {
         return OrderResponse.from(order, paymentStatus, customer.getFirstName() + " " + customer.getLastName());
     }
 
+    public OrderResponse cancelOwn(Long userId, Long orderId) {
+        requireCustomer(userId);
+        lifecycle.changeDelivery(
+                orderId, DeliveryStatus.PENDIENTE, DeliveryStatus.CANCELADO, CANCEL_BY_CUSTOMER, null, userId);
+        return getOwned(userId, orderId);
+    }
+
     private CheckoutRequest toCheckoutRequest(Order order) {
         List<CheckoutRequest.Line> lines = new ArrayList<>();
+        // Mercado Pago rejects negative items, so a discounted order is charged as a single line for its total
+        if (order.getDiscount().signum() > 0) {
+            lines.add(new CheckoutRequest.Line("Pedido " + order.getCode(), 1, order.getTotal()));
+            return new CheckoutRequest(order.getId(), order.getCode(), lines, order.getExpiresAt());
+        }
         order.getItems()
                 .forEach(item -> lines.add(new CheckoutRequest.Line(item.getProductName(), item.getQuantity(), item.getUnitPrice())));
         if (order.getDeliveryPrice().signum() > 0) {

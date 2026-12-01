@@ -47,6 +47,7 @@ public class OrderLifecycleService {
     private final AddressService addressService;
     private final OrderCodeGenerator codeGenerator;
     private final OrderProperties properties;
+    private final CouponService couponService;
     private final ApplicationEventPublisher events;
 
     @Transactional
@@ -98,15 +99,19 @@ public class OrderLifecycleService {
         }
 
         BigDecimal deliveryPrice = zone == null ? BigDecimal.ZERO.setScale(2) : zone.getPrice();
+        CouponService.Applied coupon = request.couponCode() == null || request.couponCode().isBlank()
+                ? null
+                : couponService.applyForOrder(request.couponCode(), subtotal, userId);
+        BigDecimal discount = coupon == null ? BigDecimal.ZERO.setScale(2) : coupon.discount();
+        BigDecimal total = subtotal.subtract(discount).add(deliveryPrice);
         boolean cashOnDelivery = request.paymentMethod() == PaymentMethod.CONTRAENTREGA;
         BigDecimal cashAmount = cashOnDelivery && request.collection().method() == CollectionMethod.EFECTIVO
                 ? request.collection().cashAmount()
                 : null;
         // Checked before any stock is taken so a short amount never reserves anything
-        if (cashAmount != null && cashAmount.compareTo(subtotal.add(deliveryPrice)) < 0) {
+        if (cashAmount != null && cashAmount.compareTo(total) < 0) {
             throw new FieldInvalidException(
-                    "cashAmount",
-                    "El monto debe ser al menos S/ " + subtotal.add(deliveryPrice).setScale(2, RoundingMode.UNNECESSARY) + ".");
+                    "cashAmount", "El monto debe ser al menos S/ " + total.setScale(2, RoundingMode.UNNECESSARY) + ".");
         }
 
         Order order = new Order(
@@ -119,6 +124,10 @@ public class OrderLifecycleService {
                 deliveryPrice,
                 // Cash on delivery is confirmed right away and never expires
                 cashOnDelivery ? null : Instant.now().plus(properties.paymentTtl()));
+        order.setContactPhone(request.contactPhone());
+        if (coupon != null) {
+            order.applyCoupon(coupon.coupon(), coupon.discount());
+        }
         if (cashOnDelivery) {
             order.setCollection(request.collection().method(), cashAmount);
         }
@@ -168,6 +177,33 @@ public class OrderLifecycleService {
         productRepository.findAllByIdInForUpdate(ids).forEach(product -> products.put(product.getId(), product));
         release(order, products, reason);
         return true;
+    }
+
+    /**
+     * Moves the delivery of a purchased order. A rejection or cancellation gives the stock back; the payment status
+     * is left alone, a paid order is flagged for refund instead. When {@code ownerId} is given the order must be theirs.
+     */
+    @Transactional
+    public Order changeDelivery(
+            Long orderId, DeliveryStatus expected, DeliveryStatus to, String reason, String deliveryCode, Long ownerId) {
+        Order order = orderRepository
+                .findByIdForUpdate(orderId)
+                .filter(found -> ownerId == null || found.getUserId().equals(ownerId))
+                .filter(Order::isConfirmed)
+                .orElseThrow(OrderNotFoundException::new);
+        order.moveDelivery(expected, to, reason, deliveryCode);
+        if (to.releasesStock()) {
+            Set<Long> ids = new TreeSet<>();
+            order.getItems().forEach(item -> ids.add(item.getProductId()));
+            for (Product product : productRepository.findAllByIdInForUpdate(ids)) {
+                order.getItems().stream()
+                        .filter(item -> item.getProductId().equals(product.getId()))
+                        .forEach(item -> product.increaseStock(item.getQuantity()));
+            }
+        }
+        events.publishEvent(new OrderChangedEvent(OrderChangedEvent.Type.UPDATED, order.getId()));
+        events.publishEvent(new OrderDeliveryChangedEvent(order.getId(), to));
+        return order;
     }
 
     private void release(Order order, Map<Long, Product> lockedProducts, String reason) {

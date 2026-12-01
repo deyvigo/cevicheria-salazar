@@ -1,5 +1,6 @@
 package com.salazar.api.pedidos;
 
+import com.salazar.api.common.exception.FieldInvalidException;
 import com.salazar.api.common.exception.OrderDeliveryConflictException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -27,6 +28,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Order {
+    public static final int MAX_REASON_LENGTH = 200;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -46,7 +49,20 @@ public class Order {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "delivery_status", nullable = false, length = 20)
-    private DeliveryStatus deliveryStatus = DeliveryStatus.EN_PREPARACION;
+    private DeliveryStatus deliveryStatus = DeliveryStatus.PENDIENTE;
+
+    @Column(name = "delivery_reason", length = 200)
+    private String deliveryReason;
+
+    @Column(name = "delivery_updated_at")
+    private Instant deliveryUpdatedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "refund_status", length = 12)
+    private RefundStatus refundStatus;
+
+    @Column(name = "refunded_at")
+    private Instant refundedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "payment_method", nullable = false, updatable = false, length = 20)
@@ -83,6 +99,12 @@ public class Order {
     @Column(nullable = false, updatable = false, precision = 10, scale = 2)
     private BigDecimal discount;
 
+    @Column(name = "coupon_id", updatable = false)
+    private Long couponId;
+
+    @Column(name = "coupon_code", updatable = false, length = 30)
+    private String couponCode;
+
     @Column(name = "delivery_price", nullable = false, updatable = false, precision = 10, scale = 2)
     private BigDecimal deliveryPrice;
 
@@ -95,6 +117,9 @@ public class Order {
 
     @Column(name = "cash_amount", updatable = false, precision = 10, scale = 2)
     private BigDecimal cashAmount;
+
+    @Column(name = "contact_phone", updatable = false, length = 20)
+    private String contactPhone;
 
     @Column(name = "expires_at")
     private Instant expiresAt;
@@ -156,8 +181,27 @@ public class Order {
         this.cashAmount = method == CollectionMethod.EFECTIVO ? cashAmount : null;
     }
 
+    public void applyCoupon(Coupon coupon, BigDecimal discount) {
+        this.couponId = coupon.getId();
+        this.couponCode = coupon.getCode();
+        this.discount = discount;
+        this.total = subtotal.subtract(discount).add(deliveryPrice);
+    }
+
+    public void setContactPhone(String contactPhone) {
+        this.contactPhone = contactPhone;
+    }
+
     public BigDecimal getChange() {
         return cashAmount == null ? null : cashAmount.subtract(total);
+    }
+
+    /**
+     * The date the order counts as bought: when it was paid online, or when it was placed for cash on delivery, whose
+     * payment date is the delivery and must not move the order in the lists.
+     */
+    public Instant getPurchasedAt() {
+        return paymentMethod == PaymentMethod.CONTRAENTREGA || paidAt == null ? createdAt : paidAt;
     }
 
     /** Confirmed orders whose delivery code the customer may already see. */
@@ -212,17 +256,44 @@ public class Order {
         this.paidAt = Instant.now();
     }
 
-    /** Moves the delivery one step forward, only if the caller saw the stage the order is actually in. */
-    public void advanceDelivery(DeliveryStatus expected) {
+    /** Moves the delivery to a status allowed for this kind of order, only if the caller saw the stage it is really in. */
+    public void moveDelivery(DeliveryStatus expected, DeliveryStatus to, String reason, String enteredCode) {
         if (!isConfirmed()) {
             throw new OrderDeliveryConflictException("Este pedido aún no está comprado.");
         }
         if (deliveryStatus != expected) {
             throw new OrderDeliveryConflictException("El pedido ya había cambiado de estado.");
         }
-        this.deliveryStatus = deliveryStatus
-                .next()
-                .orElseThrow(() -> new OrderDeliveryConflictException("El pedido ya fue entregado."));
+        if (!deliveryStatus.canMoveTo(to, deliveryType)) {
+            throw new OrderDeliveryConflictException("El pedido no puede pasar de ese estado al elegido.");
+        }
+        if (to == DeliveryStatus.ENTREGADO && (enteredCode == null || !deliveryCode.equals(enteredCode.strip()))) {
+            throw new FieldInvalidException("deliveryCode", "El código de entrega no coincide.");
+        }
+        String cleanReason = reason == null || reason.isBlank() ? null : reason.strip();
+        if (to.needsReason() && cleanReason == null) {
+            throw new FieldInvalidException("reason", "Indica el motivo.");
+        }
+        if (cleanReason != null && cleanReason.length() > MAX_REASON_LENGTH) {
+            throw new FieldInvalidException("reason", "El motivo no puede superar los 200 caracteres.");
+        }
+        this.deliveryStatus = to;
+        this.deliveryReason = to.needsReason() ? cleanReason : null;
+        this.deliveryUpdatedAt = Instant.now();
+        if (to == DeliveryStatus.ENTREGADO && status == OrderStatus.PENDIENTE_COBRO) {
+            markPaid();
+        }
+        if (to.releasesStock() && status == OrderStatus.PAGADO) {
+            this.refundStatus = RefundStatus.PENDIENTE;
+        }
+    }
+
+    public void markRefunded() {
+        if (refundStatus != RefundStatus.PENDIENTE) {
+            throw new OrderDeliveryConflictException("Este pedido no tiene un reembolso pendiente.");
+        }
+        this.refundStatus = RefundStatus.REEMBOLSADO;
+        this.refundedAt = Instant.now();
     }
 
     public void cancel(String reason) {

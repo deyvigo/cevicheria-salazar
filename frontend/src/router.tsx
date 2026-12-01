@@ -1,8 +1,10 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { Layout } from '@/components/layout';
 import { AdminCategoriesPage } from '@/features/admin/admin-categories-page';
+import { AdminCouponsPage } from '@/features/admin/admin-coupons-page';
 import { AdminDeliveryZonesPage } from '@/features/admin/admin-delivery-zones-page';
 import { AdminOrdersPage } from '@/features/admin/admin-orders-page';
+import { AdminReportsPage } from '@/features/admin/admin-reports-page';
 import { AdminProductsPage } from '@/features/admin/admin-products-page';
 import { AdminGuard } from '@/features/admin/admin-guard';
 import { AdminLayout } from '@/features/admin/admin-layout';
@@ -24,6 +26,7 @@ import { ProductDetailPage } from '@/features/catalogo/product-detail-page';
 import { HomePage } from '@/features/home/home-page';
 import { MyAddressesPage } from '@/features/perfil/my-addresses-page';
 import { MyOrdersPage } from '@/features/perfil/my-orders-page';
+import { OrderDetailPage } from '@/features/perfil/order-detail-page';
 import { MyInformationPage } from '@/features/perfil/my-information-page';
 import { PROFILE_SECTIONS } from '@/features/perfil/profile-sections';
 import { ProfileGuard } from '@/features/perfil/profile-guard';
@@ -74,6 +77,7 @@ export const router = createBrowserRouter([
               { path: 'mi-informacion', element: <MyInformationPage /> },
               { path: 'mis-direcciones', element: <MyAddressesPage /> },
               { path: 'mis-pedidos', element: <MyOrdersPage /> },
+              { path: 'mis-pedidos/:orderId', element: <OrderDetailPage /> },
               { path: '*', element: <ProfileNotFound /> },
             ],
           },
@@ -93,7 +97,9 @@ export const router = createBrowserRouter([
           { path: 'categorias', element: <AdminCategoriesPage /> },
           { path: 'zonas-delivery', element: <AdminDeliveryZonesPage /> },
           { path: 'pedidos', element: <AdminOrdersPage /> },
-          ...ADMIN_SECTIONS.filter((section) => !['categorias', 'platos', 'zonas-delivery', 'pedidos'].includes(section.path)).map((section) => ({
+          { path: 'cupones', element: <AdminCouponsPage /> },
+          { path: 'reportes', element: <AdminReportsPage /> },
+          ...ADMIN_SECTIONS.filter((section) => !['categorias', 'platos', 'zonas-delivery', 'pedidos', 'cupones', 'reportes'].includes(section.path)).map((section) => ({
             path: section.path,
             element: <AdminSectionPage title={section.label} />,
           })),

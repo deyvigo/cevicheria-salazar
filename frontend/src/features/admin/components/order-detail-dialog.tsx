@@ -1,8 +1,9 @@
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import type { AdminOrderRow } from '@/features/admin/admin-order-api';
-import { AdvanceStatusButton } from '@/features/admin/components/advance-status-button';
+import { OrderActions } from '@/features/admin/components/order-actions';
 import { OrderStatusBadge } from '@/features/admin/components/order-status-badge';
+import type { OrderAction } from '@/features/admin/order-actions';
 import {
   formatDateTime,
   PAYMENT_LABELS,
@@ -18,28 +19,29 @@ interface OrderDetailDialogProps {
   open: boolean;
   busyId: number | null;
   onClose: () => void;
-  onAdvance: (order: AdminOrderRow) => void;
+  onAction: (order: AdminOrderRow, action: OrderAction) => void;
+  onRefund: (order: AdminOrderRow) => void;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex justify-between gap-4 text-base">
+    <div className="flex justify-between gap-4 text-body">
       <dt className="text-ink-muted">{label}</dt>
       <dd className="text-right text-ink">{children}</dd>
     </div>
   );
 }
 
-export function OrderDetailDialog({ orderId, open, busyId, onClose, onAdvance }: OrderDetailDialogProps) {
+export function OrderDetailDialog({ orderId, open, busyId, onClose, onAction, onRefund }: OrderDetailDialogProps) {
   const { data, isPending, isError, refetch } = useAdminOrder(orderId);
   const order = data?.order;
 
   return (
     <Dialog open={open && orderId !== null} title={order ? `Pedido ${order.code}` : 'Pedido'} onClose={onClose} wide>
-      {isPending ? <p className="text-base text-ink-muted">Cargando el pedido...</p> : null}
+      {isPending ? <p className="text-body text-ink-muted">Cargando el pedido...</p> : null}
       {isError ? (
         <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="text-base font-bold text-error-text">No pudimos cargar el pedido.</p>
+          <p className="text-body font-bold text-error-text">No pudimos cargar el pedido.</p>
           <Button variant="outline" onClick={() => refetch()}>
             Reintentar
           </Button>
@@ -63,11 +65,15 @@ export function OrderDetailDialog({ orderId, open, busyId, onClose, onAdvance }:
             <Row label="Entrega">
               <OrderStatusBadge status={order.deliveryStatus} />
             </Row>
+            {order.deliveryReason ? <Row label="Motivo">{order.deliveryReason}</Row> : null}
+            {order.refundStatus ? (
+              <Row label="Reembolso">{order.refundStatus === 'PENDIENTE' ? 'Pendiente' : 'Reembolsado'}</Row>
+            ) : null}
           </dl>
 
           <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
             {data.items.map((item, index) => (
-              <li key={index} className="flex justify-between gap-4 px-4 py-3 text-base text-ink">
+              <li key={index} className="flex justify-between gap-4 px-4 py-3 text-body text-ink">
                 <span>
                   {item.quantity} × {item.name}
                 </span>
@@ -78,15 +84,24 @@ export function OrderDetailDialog({ orderId, open, busyId, onClose, onAdvance }:
 
           <dl className="flex flex-col gap-2">
             <Row label="Subtotal">{formatPrice(data.subtotal)}</Row>
-            {data.discount > 0 ? <Row label="Descuento">-{formatPrice(data.discount)}</Row> : null}
+            {data.discount > 0 ? (
+              <Row label={data.couponCode ? `Descuento (${data.couponCode})` : 'Descuento'}>
+                -{formatPrice(data.discount)}
+              </Row>
+            ) : null}
             <Row label="Envío">{formatPrice(data.deliveryPrice)}</Row>
             <Row label="Total">
               <strong>{formatPrice(order.total)}</strong>
             </Row>
           </dl>
 
-          <div className="flex justify-end">
-            <AdvanceStatusButton order={order} busy={busyId === order.id} onAdvance={onAdvance} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {order.refundStatus === 'PENDIENTE' ? (
+              <Button variant="outline" disabled={busyId === order.id} onClick={() => onRefund(order)}>
+                Marcar reembolsado
+              </Button>
+            ) : null}
+            <OrderActions order={order} busy={busyId === order.id} onAction={onAction} />
           </div>
         </div>
       ) : null}

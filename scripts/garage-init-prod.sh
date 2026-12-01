@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Idempotent first-time setup of the production Garage node: layout, access key, bucket, public web mode and media alias.
-# Run on the VPS from the repo root after `docker compose -f docker-compose.prod.yml up -d`.
+# Run on the VPS from the repo root after `docker compose up -d` (files come from COMPOSE_FILE in .env).
 # Reads STORAGE_ACCESS_KEY, STORAGE_SECRET_KEY, STORAGE_BUCKET and MEDIA_DOMAIN from .env.
 set -euo pipefail
 

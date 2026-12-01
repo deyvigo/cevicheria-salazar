@@ -1,4 +1,4 @@
-import type { DeliveryStatus } from '@/features/perfil/order-api';
+import type { DeliveryStatus, RefundStatus } from '@/features/perfil/order-api';
 import { api } from '@/lib/api';
 
 export interface DeliveryCost {
@@ -23,6 +23,21 @@ export interface CreateOrderPayload {
   paymentMethod: 'ONLINE' | 'CONTRAENTREGA';
   // Only with CONTRAENTREGA
   collection?: { method: OrderCollectionMethod; cashAmount: number | null };
+  contactPhone: string;
+  couponCode?: string;
+}
+
+export type OrderItemPayload = CreateOrderPayload['items'][number];
+
+export interface CouponQuote {
+  code: string;
+  discount: number;
+  subtotal: number;
+}
+
+export async function quoteCoupon(code: string, items: OrderItemPayload[]): Promise<CouponQuote> {
+  const { data } = await api.post<CouponQuote>('/coupons/quote', { code, items });
+  return data;
 }
 
 export interface CreatedOrder {
@@ -38,6 +53,9 @@ export interface Order {
   deliveryType: OrderDeliveryType;
   paymentMethod: 'ONLINE' | 'CONTRAENTREGA';
   subtotal: number;
+  discount: number;
+  // Null when the order was placed without a coupon
+  couponCode: string | null;
   deliveryPrice: number;
   total: number;
   items: Array<{ productId: number; name: string; unitPrice: number; quantity: number; lineTotal: number }>;
@@ -50,7 +68,11 @@ export interface Order {
   change: number | null;
   // The following only come with a confirmed order
   customerName: string | null;
+  // Null for orders placed before the contact number existed
+  contactPhone: string | null;
   deliveryStatus: DeliveryStatus;
+  deliveryReason: string | null;
+  refundStatus: RefundStatus | null;
   // Null with Recojo en tienda
   address: { label: string; text: string; reference: string | null } | null;
   purchasedAt: string;

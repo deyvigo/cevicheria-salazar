@@ -69,6 +69,9 @@ public class OrderConfirmationService {
                 paymentSummary(order, pickup),
                 lines,
                 price(order.getSubtotal()),
+                order.getDiscount().signum() > 0
+                        ? "Descuento (" + order.getCouponCode() + "): - " + price(order.getDiscount())
+                        : null,
                 pickup ? "Recojo en tienda, sin costo" : price(order.getDeliveryPrice()),
                 price(order.getTotal()),
                 DATE_TIME.format(order.getCreatedAt()),
@@ -91,7 +94,7 @@ public class OrderConfirmationService {
         }
         String when = pickup ? "al recoger" : "al recibir";
         if (order.getCollectionMethod() == CollectionMethod.YAPE) {
-            return "Contraentrega: pagarás con Yape " + when + " tu pedido";
+            return "Contraentrega: pagarás con billetera virtual (Yape o Plin) " + when + " tu pedido";
         }
         if (order.getCashAmount() != null) {
             return "Contraentrega: pagarás con " + price(order.getCashAmount()) + " en efectivo (vuelto "
@@ -100,11 +103,17 @@ public class OrderConfirmationService {
         return "Contraentrega: pagarás en efectivo " + when + " tu pedido";
     }
 
-    private String deliveryStatusLabel(DeliveryStatus status) {
+    static String deliveryStatusLabel(DeliveryStatus status) {
         return switch (status) {
-            case EN_PREPARACION -> "En preparación";
+            case PENDIENTE -> "Pendiente de confirmación";
+            case CONFIRMADO -> "Confirmado";
+            case EN_PREPARACION, LISTO_PARA_ENVIO -> "En preparación";
+            case LISTO_PARA_RECOGER -> "Listo para recoger";
             case EN_CAMINO -> "En camino";
             case ENTREGADO -> "Entregado";
+            case RECHAZADO -> "Rechazado";
+            case CANCELADO -> "Cancelado";
+            case FALLIDO -> "No entregado";
         };
     }
 

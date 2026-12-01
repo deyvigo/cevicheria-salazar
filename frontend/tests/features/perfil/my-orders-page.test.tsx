@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,6 +16,9 @@ function order(id: number, name = `Plato ${id}`): orderApi.OrderSummary {
     total: 30,
     purchasedAt: '2026-11-07T14:00:00Z',
     deliveryStatus: 'EN_PREPARACION',
+    deliveryType: 'RECOJO',
+    deliveryReason: null,
+    refundStatus: null,
   };
 }
 
@@ -99,7 +102,7 @@ describe('MyOrdersPage', () => {
     renderPage('/perfil/mis-pedidos?page=9');
 
     expect(await screen.findByText('Plato 9')).toBeInTheDocument();
-    expect(screen.getByTestId('search')).toHaveTextContent('?page=2');
+    await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?page=2'));
   });
 
   it('una página inválida en la URL se trata como la primera', async () => {

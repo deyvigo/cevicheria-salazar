@@ -55,24 +55,100 @@ FROM (VALUES
 JOIN categories c ON c.slug = v.category_slug
 WHERE NOT EXISTS (SELECT 1 FROM products p WHERE p.name = v.name);
 
-INSERT INTO product_images (product_id, path, position)
-SELECT p.id, 'seed/dish.jpg', 0
-FROM products p
-WHERE p.name <> 'Plato sin foto'
-  AND NOT EXISTS (SELECT 1 FROM product_images i WHERE i.product_id = p.id);
+-- Sample photos live in seed-images/products/ and are uploaded under the same key; rows from older seeds
+-- (seed/...) are replaced, while images uploaded from /admin (products/...) are left alone
+DELETE FROM product_images WHERE path LIKE 'seed/%' OR path LIKE 'seed-images/%';
 
--- Extra photos (2 to 4 per dish, varying by id) to exercise the detail gallery; the single-photo and no-photo cases stay
 INSERT INTO product_images (product_id, path, position)
-SELECT p.id, 'seed/dish-' || (n.position + 1) || '.svg', n.position
-FROM products p
-CROSS JOIN generate_series(1, 3) AS n (position)
-WHERE p.name NOT IN ('Plato sin foto', 'Ceviche de pota')
-  AND n.position <= 1 + p.id % 3
-  AND NOT EXISTS (SELECT 1 FROM product_images i WHERE i.product_id = p.id AND i.position = n.position);
-
--- Older sample rows pointed at one file per dish or category; the main photo of every dish is the shared sample
-UPDATE product_images SET path = 'seed/dish.jpg' WHERE position = 0 AND path <> 'seed/dish.jpg';
-UPDATE product_images SET path = 'seed/dish-' || (position + 1) || '.svg' WHERE position > 0 AND path = 'seed/dish.jpg';
+SELECT p.id, v.path, v.position
+FROM (VALUES
+        ('Ceviche clásico', 'seed-images/products/ceviche-clasico-1.webp', 0),
+        ('Ceviche mixto', 'seed-images/products/ceviche-mixto-1.webp', 0),
+        ('Ceviche mixto', 'seed-images/products/ceviche-mixto-2.webp', 1),
+        ('Ceviche de pescado', 'seed-images/products/ceviche-de-pescado-1.webp', 0),
+        ('Ceviche de conchas negras', 'seed-images/products/ceviche-de-conchas-negras-1.webp', 0),
+        ('Ceviche de conchas negras', 'seed-images/products/ceviche-de-conchas-negras-2.webp', 1),
+        ('Ceviche de conchas negras', 'seed-images/products/ceviche-de-conchas-negras-3.webp', 2),
+        ('Ceviche de camarón', 'seed-images/products/ceviche-de-camaron-1.webp', 0),
+        ('Ceviche de camarón', 'seed-images/products/ceviche-de-camaron-2.webp', 1),
+        ('Ceviche de camarón', 'seed-images/products/ceviche-de-camaron-3.webp', 2),
+        ('Ceviche de pulpo', 'seed-images/products/ceviche-de-pulpo-1.webp', 0),
+        ('Ceviche de lenguado', 'seed-images/products/ceviche-de-lenguado-1.webp', 0),
+        ('Ceviche de lenguado', 'seed-images/products/ceviche-de-lenguado-2.webp', 1),
+        ('Ceviche de lenguado', 'seed-images/products/ceviche-de-lenguado-3.webp', 2),
+        ('Ceviche de corvina', 'seed-images/products/ceviche-de-corvina-1.webp', 0),
+        ('Ceviche de corvina', 'seed-images/products/ceviche-de-corvina-2.webp', 1),
+        ('Ceviche de corvina', 'seed-images/products/ceviche-de-corvina-3.webp', 2),
+        ('Ceviche de pota', 'seed-images/products/ceviche-de-pota-1.webp', 0),
+        ('Ceviche carretillero', 'seed-images/products/ceviche-carretillero-1.webp', 0),
+        ('Ceviche a lo macho', 'seed-images/products/ceviche-a-lo-macho-1.webp', 0),
+        ('Ceviche a lo macho', 'seed-images/products/ceviche-a-lo-macho-2.webp', 1),
+        ('Ceviche a lo macho', 'seed-images/products/ceviche-a-lo-macho-3.webp', 2),
+        ('Ceviche de atún', 'seed-images/products/ceviche-de-atun-1.webp', 0),
+        ('Ceviche de atún', 'seed-images/products/ceviche-de-atun-2.webp', 1),
+        ('Ceviche de atún', 'seed-images/products/ceviche-de-atun-3.webp', 2),
+        ('Ceviche de mero', 'seed-images/products/ceviche-de-mero-1.webp', 0),
+        ('Ceviche de cabrilla', 'seed-images/products/ceviche-de-cabrilla-1.webp', 0),
+        ('Ceviche de tollo', 'seed-images/products/ceviche-de-tollo-1.webp', 0),
+        ('Ceviche de cangrejo', 'seed-images/products/ceviche-de-cangrejo-1.webp', 0),
+        ('Ceviche de langostinos', 'seed-images/products/ceviche-de-langostinos-1.webp', 0),
+        ('Ceviche nikkei', 'seed-images/products/ceviche-nikkei-1.webp', 0),
+        ('Ceviche en salsa de rocoto', 'seed-images/products/ceviche-en-salsa-de-rocoto-1.webp', 0),
+        ('Ceviche de trucha', 'seed-images/products/ceviche-de-trucha-1.webp', 0),
+        ('Ceviche de trucha', 'seed-images/products/ceviche-de-trucha-2.webp', 1),
+        ('Leche de tigre', 'seed-images/products/leche-de-tigre-1.webp', 0),
+        ('Leche de tigre', 'seed-images/products/leche-de-tigre-2.webp', 1),
+        ('Leche de tigre', 'seed-images/products/leche-de-tigre-3.webp', 2),
+        ('Causa limeña', 'seed-images/products/causa-limena-1.webp', 0),
+        ('Choritos a la chalaca', 'seed-images/products/choritos-a-la-chalaca-1.webp', 0),
+        ('Choritos a la chalaca', 'seed-images/products/choritos-a-la-chalaca-2.webp', 1),
+        ('Tiradito clásico', 'seed-images/products/tiradito-clasico-1.webp', 0),
+        ('Tiradito clásico', 'seed-images/products/tiradito-clasico-2.webp', 1),
+        ('Tiradito clásico', 'seed-images/products/tiradito-clasico-3.webp', 2),
+        ('Pulpo al olivo', 'seed-images/products/pulpo-al-olivo-1.webp', 0),
+        ('Ocopa arequipeña', 'seed-images/products/ocopa-arequipena-1.webp', 0),
+        ('Ocopa arequipeña', 'seed-images/products/ocopa-arequipena-2.webp', 1),
+        ('Papa a la huancaína', 'seed-images/products/papa-a-la-huancaina-1.webp', 0),
+        ('Anticuchos de corazón', 'seed-images/products/anticuchos-de-corazon-1.webp', 0),
+        ('Anticuchos de corazón', 'seed-images/products/anticuchos-de-corazon-2.webp', 1),
+        ('Chicharrón de pescado', 'seed-images/products/chicharron-de-pescado-1.webp', 0),
+        ('Chicharrón de pescado', 'seed-images/products/chicharron-de-pescado-2.webp', 1),
+        ('Chicharrón de calamar', 'seed-images/products/chicharron-de-calamar-1.webp', 0),
+        ('Chicharrón de pota', 'seed-images/products/chicharron-de-pota-1.webp', 0),
+        ('Chicharrón de pota', 'seed-images/products/chicharron-de-pota-2.webp', 1),
+        ('Chicharrón mixto', 'seed-images/products/chicharron-mixto-1.webp', 0),
+        ('Chicharrón mixto', 'seed-images/products/chicharron-mixto-2.webp', 1),
+        ('Chicharrón de pollo', 'seed-images/products/chicharron-de-pollo-1.webp', 0),
+        ('Chicharrón de pollo', 'seed-images/products/chicharron-de-pollo-2.webp', 1),
+        ('Jalea mixta', 'seed-images/products/jalea-mixta-1.webp', 0),
+        ('Jalea mixta', 'seed-images/products/jalea-mixta-2.webp', 1),
+        ('Jalea mixta', 'seed-images/products/jalea-mixta-3.webp', 2),
+        ('Arroz con mariscos', 'seed-images/products/arroz-con-mariscos-1.webp', 0),
+        ('Arroz con mariscos', 'seed-images/products/arroz-con-mariscos-2.webp', 1),
+        ('Arroz con mariscos', 'seed-images/products/arroz-con-mariscos-3.webp', 2),
+        ('Tacu tacu con mariscos', 'seed-images/products/tacu-tacu-con-mariscos-1.webp', 0),
+        ('Sudado de pescado', 'seed-images/products/sudado-de-pescado-1.webp', 0),
+        ('Sudado de pescado', 'seed-images/products/sudado-de-pescado-2.webp', 1),
+        ('Parihuela', 'seed-images/products/parihuela-1.webp', 0),
+        ('Chaufa de mariscos', 'seed-images/products/chaufa-de-mariscos-1.webp', 0),
+        ('Chaufa de mariscos', 'seed-images/products/chaufa-de-mariscos-2.webp', 1),
+        ('Chicha morada', 'seed-images/products/chicha-morada-1.webp', 0),
+        ('Chicha morada', 'seed-images/products/chicha-morada-2.webp', 1),
+        ('Chicha morada', 'seed-images/products/chicha-morada-3.webp', 2),
+        ('Limonada frozen', 'seed-images/products/limonada-frozen-1.webp', 0),
+        ('Limonada frozen', 'seed-images/products/limonada-frozen-2.webp', 1),
+        ('Inca Kola 500 ml', 'seed-images/products/inca-kola-500-ml-1.webp', 0),
+        ('Inca Kola 500 ml', 'seed-images/products/inca-kola-500-ml-2.webp', 1),
+        ('Inca Kola 500 ml', 'seed-images/products/inca-kola-500-ml-3.webp', 2),
+        ('Cerveza artesanal', 'seed-images/products/cerveza-artesanal-1.webp', 0),
+        ('Cerveza artesanal', 'seed-images/products/cerveza-artesanal-2.webp', 1),
+        ('Ceviche de erizo', 'seed-images/products/ceviche-a-lo-macho-1.webp', 0),
+        ('Ceviche del chef', 'seed-images/products/ceviche-clasico-1.webp', 0),
+        ('Ceviche de leche de tigre', 'seed-images/products/ceviche-de-camaron-1.webp', 0),
+        ('Ceviche de jalea', 'seed-images/products/ceviche-de-conchas-negras-1.webp', 0),
+        ('Plato retirado', 'seed-images/products/ceviche-a-lo-macho-2.webp', 0)
+     ) AS v (name, path, position)
+JOIN products p ON p.name = v.name;
 
 -- A few sold-out dishes (still visible in the catalog) to see the availability badge
 UPDATE products SET is_available = false WHERE name IN ('Ceviche de erizo', 'Chicharrón de pota', 'Chicha morada');

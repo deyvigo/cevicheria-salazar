@@ -5,9 +5,10 @@ import { ADMIN_ACCOUNT_SECTION, ADMIN_SECTIONS } from '@/features/admin/admin-se
 import { useNewOrders } from '@/features/admin/admin-orders-live';
 import { useAdminSession } from '@/features/admin/admin-session';
 import { PERSON_ICON_PATHS } from '@/features/perfil/components/person-icon';
+import { NOTICE_POSITION } from '@/components/notice-position';
 
 const ITEM_CLASSES =
-  'flex min-h-12 w-full items-center gap-3 rounded-md text-left text-base focus-visible:shadow-focus focus-visible:outline-none';
+  'flex min-h-12 w-full items-center gap-3 rounded-md text-left text-body focus-visible:shadow-focus focus-visible:outline-none';
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -51,6 +52,14 @@ const SECTION_ICONS: Record<(typeof ADMIN_SECTIONS)[number]['path'] | typeof ADM
       <path d="M9 4h6v3H9zM9 12h6M9 16h6" />
     </>
   ),
+  cupones: (
+    <>
+      <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z" />
+      <path d="m9.5 14.5 5-5" />
+      <circle cx="9.5" cy="9.5" r=".5" />
+      <circle cx="14.5" cy="14.5" r=".5" />
+    </>
+  ),
   reportes: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
   'mi-informacion': PERSON_ICON_PATHS,
 };
@@ -59,7 +68,7 @@ function CountBadge({ count }: { count: number }) {
   return (
     <span
       aria-hidden="true"
-      className="absolute -top-2 -right-2.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-aji-800 px-1 text-xs leading-none font-bold text-surface"
+      className="absolute -top-2 -right-2.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-aji-800 px-1 text-caption leading-none text-surface"
     >
       {count > 9 ? '9+' : count}
     </span>
@@ -87,13 +96,13 @@ export function AdminNav() {
   return (
     <>
       <aside
-        className={`sticky top-0 flex h-svh flex-none flex-col border-r border-border bg-surface p-2 transition-[width] ${
+        className={`flex h-full flex-none flex-col border-r border-border bg-surface p-2 transition-[width] ${
           collapsed ? 'w-16' : 'w-64'
         }`}
       >
         <div className={`flex min-h-12 items-center ${collapsed ? 'justify-center' : 'justify-between pl-4'}`}>
           {collapsed ? null : (
-            <span className="font-display text-ink text-[24px] leading-[30px] font-semibold">Administrador</span>
+            <span className="font-display text-ink text-title-md">Administrador</span>
           )}
           <button
             type="button"
@@ -149,7 +158,7 @@ export function AdminNav() {
         </button>
       </aside>
       {signOutError ? (
-        <div className="fixed right-6 bottom-6">
+        <div className={NOTICE_POSITION}>
           <Notification
             variant="error"
             title="No pudimos cerrar tu sesión"

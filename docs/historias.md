@@ -21,6 +21,7 @@ Historias técnicas (HT): trabajo necesario para el proyecto que no entrega valo
 | HT-09 | Configurar el entorno: repositorio, estrategia de ramas, proyecto base y base de datos de desarrollo.                               | Alta      |
 | HT-10 | Configurar el almacenamiento de imágenes compatible con S3 (Garage) y usar el SDK de AWS S3 en el backend, en desarrollo y producción. | Alta      |
 | HT-11 | Crear al arrancar una cuenta de administrador por defecto, configurada en `application.yml`, si todavía no existe.                 | Alta      |
+| HT-12 | Aplicar la escala tipográfica del design system en toda la web (tienda y panel) para que los textos tengan tamaños coherentes y ninguno quede fuera de la escala. | Media     |
 
 <a id="e1"></a>
 
@@ -46,6 +47,9 @@ Historias técnicas (HT): trabajo necesario para el proyecto que no entrega valo
 | HU-09 | Como cliente, quiero buscar platos por nombre para encontrarlos sin recorrer todo el catálogo.                                             | Media     |
 | HU-10 | Como cliente, quiero saber si un plato está agotado o no disponible para no intentar pedirlo.                                              | Alta      |
 | HU-11 | Como cliente, quiero ver las promociones o platos destacados para aprovechar ofertas.                                                      | Baja      |
+| HU-41 | Como cliente, quiero dejar una reseña (calificación y comentario) en los platos que ya compré, y leer las reseñas de otros clientes al final del detalle del plato, para compartir mi opinión y decidir mejor qué pedir. | Media     |
+| HU-45 | Como visitante, quiero ver al entrar a la tienda una imagen principal con la propuesta del restaurante y un acceso directo a la carta, para saber dónde estoy y empezar a pedir. | Media     |
+| HU-46 | Como visitante, quiero ver en la página de inicio los platos más vendidos en una grilla destacada, y agregarlos al carrito desde ahí, para decidir rápido qué pedir. | Media     |
 
 <a id="e3"></a>
 
@@ -76,6 +80,7 @@ El carrito no requiere cuenta. El inicio de sesión se exige recién al realizar
 | HU-21 | Como cliente, quiero recibir una confirmación con el número de pedido para tener constancia de mi compra.                            | Alta      |
 | HU-22 | Como cliente, quiero que se me informe si el pago fue rechazado para intentarlo de nuevo o cambiar de método.                        | Alta      |
 | HU-38 | Como visitante, quiero ver en el carrito los pasos de la compra (carrito, inicio de sesión si aún no entré, entrega, pago y listo) para saber en qué punto estoy y qué falta. | Media     |
+| HU-42 | Como cliente, quiero ingresar un código de descuento (cupón) al pagar y ver el descuento aplicado en el resumen y en mi pedido, para aprovechar las promociones del negocio. | Media     |
 
 <a id="e5"></a>
 
@@ -88,6 +93,7 @@ El carrito no requiere cuenta. El inicio de sesión se exige recién al realizar
 | HU-25 | Como cliente, quiero ver el historial de mis pedidos para revisar lo que he comprado.                                              | Media     |
 | HU-26 | Como cliente, quiero ver el estado de mi pedido actual (recibido, en preparación, en camino, entregado) para saber cuándo llegará. | Alta      |
 | HU-27 | Como cliente, quiero repetir un pedido anterior para ahorrar tiempo.                                                               | Baja      |
+| HU-40 | Como cliente, quiero entrar a Mis pedidos desde el menú de mi nombre y abrir un pedido con un clic para ver su detalle completo (platos, entrega, pago y estado) sin salir de mi perfil. | Media     |
 
 <a id="e6"></a>
 
@@ -104,3 +110,6 @@ El carrito no requiere cuenta. El inicio de sesión se exige recién al realizar
 | HU-34 | Como administrador, quiero ver un reporte de ventas por día y por método de pago para controlar los ingresos.                    | Baja      |
 | HU-36 | Como administrador, quiero ver y editar mis datos personales y cambiar mi contraseña desde el panel para mantener mi cuenta actualizada y segura. | Media     |
 | HU-37 | Como administrador, quiero gestionar las zonas de precio del delivery sobre un mapa (crear, editar y eliminar polígonos con su tarifa) para cobrar el envío según el destino del cliente. | Media     |
+| HU-43 | Como administrador, quiero crear, editar y activar o desactivar los códigos de descuento desde el panel, con sus usos por persona y su cantidad de cupos, para gestionar las promociones sin tocar la base de datos. | Media     |
+| HU-44 | Como administrador, quiero ver los pedidos que usaron cada cupón, entrando desde sus usos en la sección Cupones a Pedidos filtrado por ese código, para saber quiénes lo aprovecharon y en qué estado están esos pedidos. | Baja      |
+| HU-47 | Como administrador, quiero que las fotos que subo a los platos se optimicen solas (en formato WebP y a un tamaño adecuado) para que la tienda cargue rápido sin tener que preparar las imágenes antes. | Media     |

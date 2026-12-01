@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/button';
-import { ChevronDownIcon } from '@/components/icons/chevron-down-icon';
+import { CloseIcon } from '@/components/icons/close-icon';
 import { SearchIcon } from '@/components/icons/search-icon';
 import { Input } from '@/components/input';
+import { FilterSelect } from '@/features/admin/components/filter-select';
 import { RANGES, STAGES, hasActiveFilters, type OrdersView, type RangePreset } from '@/features/admin/admin-orders-view';
 import { DELIVERY_LABELS, PAYMENT_LABELS, PAYMENT_STATUS_LABELS, TYPE_LABELS } from '@/features/admin/order-labels';
 
@@ -19,35 +20,6 @@ const RANGE_LABELS: Record<RangePreset, string> = {
   week: 'Últimos 7 días',
   custom: 'Personalizado',
 };
-
-// Same look as the catalog's sort select: the native arrow is hidden and the design system chevron is drawn instead
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <label className="flex flex-col gap-2 text-sm font-bold text-ink">
-      {label}
-      <div className="relative">
-        <select
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-12 appearance-none rounded-md border border-border-strong bg-surface pr-11 pl-4 text-base font-normal text-ink focus:border-focus-ring focus:outline-none"
-        >
-          {children}
-        </select>
-        <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2 text-ink-muted" />
-      </div>
-    </label>
-  );
-}
 
 interface OrderFiltersProps {
   view: OrdersView;
@@ -109,7 +81,7 @@ export function OrderFilters({ view, zones, onChange, onClear }: OrderFiltersPro
           maxLength={100}
           placeholder="Buscar por código o cliente"
           aria-label="Buscar pedidos"
-          className="h-12 w-full rounded-md border border-border-strong pr-12 pl-4 text-base text-ink placeholder:text-ink-subtle focus:border-focus-ring focus:outline-none"
+          className="h-12 w-full rounded-md border border-border-strong pr-12 pl-4 text-body text-ink placeholder:text-ink-subtle focus:border-focus-ring focus:outline-none"
         />
         <span aria-hidden="true" className="pointer-events-none absolute right-3 text-ink-muted">
           <SearchIcon />
@@ -191,6 +163,19 @@ export function OrderFilters({ view, zones, onChange, onClear }: OrderFiltersPro
               onChange={(event) => changeDate('to', event.target.value)}
             />
           </>
+        ) : null}
+        {view.coupon ? (
+          <span className="inline-flex min-h-12 items-center gap-2 rounded-full bg-surface-celeste py-1 pr-2 pl-4 text-label text-ink">
+            Cupón: {view.coupon}
+            <button
+              type="button"
+              onClick={() => onChange({ coupon: '' })}
+              aria-label="Quitar el filtro de cupón"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-ink focus-visible:shadow-focus focus-visible:outline-none"
+            >
+              <CloseIcon />
+            </button>
+          </span>
         ) : null}
         {hasActiveFilters(view) ? (
           <Button variant="outline" onClick={onClear}>

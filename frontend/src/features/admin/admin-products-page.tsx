@@ -16,6 +16,7 @@ import { SORT_FIELDS, ProductTable, type ToggleField } from '@/features/admin/co
 import { DeleteProductDialog } from '@/features/admin/components/delete-product-dialog';
 import { useUpdateProduct } from '@/features/admin/use-admin-product-mutations';
 import { useAdminProducts } from '@/features/admin/use-admin-products';
+import { NOTICE_POSITION } from '@/components/notice-position';
 
 function pageFrom(params: URLSearchParams): number {
   const page = Number(params.get('page'));
@@ -126,7 +127,7 @@ export function AdminProductsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-4">
-        <h1 className="font-display text-ink text-[32px] leading-[40px] font-semibold">Platos</h1>
+        <h1 className="font-display text-ink text-title-lg">Platos</h1>
         {hasProducts ? (
           <>
             <div className="flex min-w-64 flex-1 justify-end">
@@ -137,11 +138,11 @@ export function AdminProductsPage() {
         ) : null}
       </div>
 
-      {isPending ? <p className="text-base text-ink-muted">Cargando los platos...</p> : null}
+      {isPending ? <p className="text-body text-ink-muted">Cargando los platos...</p> : null}
 
       {isError ? (
         <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="text-base font-bold text-error-text">No pudimos cargar los platos.</p>
+          <p className="text-body font-bold text-error-text">No pudimos cargar los platos.</p>
           <Button variant="outline" onClick={() => refetch()}>
             Reintentar
           </Button>
@@ -149,14 +150,14 @@ export function AdminProductsPage() {
       ) : null}
 
       {data && data.totalItems === 0 && query !== undefined ? (
-        <p role="status" className="text-base text-ink-muted">
+        <p role="status" className="text-body text-ink-muted">
           No se encontraron platos para «{query}»
         </p>
       ) : null}
 
       {data && data.totalItems === 0 && query === undefined ? (
         <div className="flex flex-col items-start gap-4">
-          <p className="text-base text-ink-muted">Aún no tienes platos</p>
+          <p className="text-body text-ink-muted">Aún no tienes platos</p>
           <Button onClick={() => openForm()}>Agregar plato</Button>
         </div>
       ) : null}
@@ -172,13 +173,13 @@ export function AdminProductsPage() {
       <DeleteProductDialog product={deleting} onClose={() => setDeleting(null)} onDeleted={removed} />
 
       {errorNotice ? (
-        <div className="fixed right-6 bottom-6 z-50">
+        <div className={NOTICE_POSITION}>
           <Notification variant="error" title={errorNotice} onClose={() => setErrorNotice(null)} />
         </div>
       ) : null}
 
       {notice ? (
-        <div className="fixed right-6 bottom-6 z-50">
+        <div className={NOTICE_POSITION}>
           <Notification variant="success" title={notice} onClose={() => setNotice(null)} />
         </div>
       ) : null}

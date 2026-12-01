@@ -13,6 +13,7 @@ public record AdminOrderDetail(
         List<Item> items,
         BigDecimal subtotal,
         BigDecimal discount,
+        String couponCode,
         BigDecimal deliveryPrice,
         BigDecimal cashAmount) {
 
@@ -25,12 +26,13 @@ public record AdminOrderDetail(
                 .toList();
         return new AdminOrderDetail(
                 AdminOrderRow.from(order, customerName),
-                customerPhone,
+                order.getContactPhone() != null ? order.getContactPhone() : customerPhone,
                 order.getAddressText(),
                 order.getAddressReference(),
                 items,
                 order.getSubtotal(),
                 order.getDiscount(),
+                order.getCouponCode(),
                 order.getDeliveryPrice(),
                 order.getCashAmount());
     }

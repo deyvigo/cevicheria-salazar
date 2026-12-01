@@ -9,7 +9,7 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 | Sprint 0 | 07/09/2026 | 25/09/2026 | Documentación inicial, diagramas, entorno, registro y login |
 | Sprint 1 | 28/09/2026 | 16/10/2026 | Catálogo de productos y carrito de compras                  |
 | Sprint 2 | 19/10/2026 | 06/11/2026 | Perfil del cliente: direcciones de entrega                  |
-| Sprint 3 | 09/11/2026 | 27/11/2026 | Confirmación del pedido y gestión de pedidos del panel     |
+| Sprint 3 | 09/11/2026 | 04/12/2026 | Confirmación del pedido y gestión de pedidos del panel     |
 
 ---
 
@@ -149,9 +149,11 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 
 ---
 
-## Sprint 3 (09/11/2026 – 27/11/2026)
+## Sprint 3 (09/11/2026 – 04/12/2026)
 
 **Objetivo del sprint:** que el Cliente reciba la confirmación de su pedido, con su número y un correo de confirmación, como paso final del checkout, y que el Administrador vea los pedidos en el panel, con actualización en tiempo real, y cambie su etapa de entrega. El resto del backlog del sprint se define en su Sprint Planning.
+
+El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47); la revisión y la retrospectiva pasan al 04/12.
 
 ### Elementos del backlog incluidos
 
@@ -161,6 +163,15 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 | HU-32 | Ver los pedidos comprados en el panel, con filtros, orden y actualización en tiempo real (SSE) | Usuario | Alta      | 1      | ✓     |
 | HU-33 | Cambiar la etapa de entrega de un pedido (En preparación, En camino, Entregado) desde el panel | Usuario | Alta      | 1      | ✓     |
 | HU-39 | Ver un resumen del carrito al pasar el cursor sobre su ícono en el navegador superior | Usuario | Media     | 1      | ✓     |
+| HU-40 | Ver el detalle de un pedido desde Mis pedidos y acceder a Mis pedidos desde el menú del nombre | Usuario | Media     | 2      | ✓     |
+| HU-41 | Dejar reseñas (calificación y comentario) en los platos entregados y leerlas en el detalle del plato | Usuario | Media     | 2      | ✓     |
+| HU-34 | Ver el reporte de ventas en el panel (por día y por método de pago, con platos más vendidos y filtros) | Usuario | Baja      | 2      | ✓     |
+| HU-42 | Aplicar un cupón de descuento en el paso Pago del checkout                           | Usuario | Media     | 3      | ✓     |
+| HU-43 | Gestionar los códigos de descuento desde el panel (usos por persona, cupos, activo) | Usuario | Media     | 3      | ✓     |
+| HU-44 | Ver los pedidos que usaron un cupón (Pedidos filtrado por cupón desde Cupones)     | Usuario | Baja      | 3      | ✓     |
+| HU-45 | Imagen principal (hero) de la página de inicio, con carrusel de fotos              | Usuario | Media     | 3      | ✓     |
+| HU-46 | Platos más vendidos en la página de inicio (bento con relleno)                    | Usuario | Media     | 3      | ✓     |
+| HU-47 | Optimizar las fotos de los platos al subirlas (WebP, hasta 1200 px de ancho)       | Usuario | Media     | 4      | ✓     |
 
 ### Eventos Scrum
 
@@ -168,5 +179,5 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 | -------------------- | ------------------ |
 | Sprint Planning      | 09/11/2026         |
 | Daily Scrum          | Diario, 15 minutos |
-| Sprint Review        | 27/11/2026         |
-| Sprint Retrospective | 27/11/2026         |
+| Sprint Review        | 04/12/2026         |
+| Sprint Retrospective | 04/12/2026         |

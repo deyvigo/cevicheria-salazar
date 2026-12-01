@@ -89,7 +89,7 @@ describe('PaymentStepPage', () => {
     await waitFor(() => expect(within(nav).getAllByRole('listitem')).toHaveLength(4));
     expect(within(nav).getAllByRole('listitem')[2]).toHaveAttribute('aria-current', 'step');
     expect(within(nav).getAllByRole('listitem')[2]).toHaveTextContent('Pago');
-    expect(screen.getByRole('radio', { name: 'Pago en línea' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Mercado Pago' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Contraentrega' })).not.toBeChecked();
   });
 
@@ -106,12 +106,12 @@ describe('PaymentStepPage', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole('radio', { name: 'Pago en línea' }));
+    await user.click(await screen.findByRole('radio', { name: 'Mercado Pago' }));
     expect(useCheckoutStore.getState().paymentMethod).toBe('online');
     await user.click(screen.getByRole('radio', { name: 'Contraentrega' }));
 
     expect(useCheckoutStore.getState().paymentMethod).toBe('cash_on_delivery');
-    expect(screen.getByRole('radio', { name: 'Pago en línea' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Mercado Pago' })).not.toBeChecked();
   });
 
   it('con Entrega muestra la tarifa vigente, el total la incluye y no muestra la dirección', async () => {
@@ -155,7 +155,7 @@ describe('PaymentStepPage', () => {
     const created = { orderId: 42, checkoutUrl: 'https://pay.example.com/checkout?pref=42' };
 
     async function chooseOnline(user: ReturnType<typeof userEvent.setup>) {
-      await user.click(await screen.findByRole('radio', { name: 'Pago en línea' }));
+      await user.click(await screen.findByRole('radio', { name: 'Mercado Pago' }));
     }
 
     it('con Pago en línea el botón dice "Pagar" con el total y queda habilitado', async () => {
@@ -194,6 +194,7 @@ describe('PaymentStepPage', () => {
         items: [{ productId: 1, quantity: 2 }],
         deliveryType: 'ENTREGA',
         addressId: 1,
+        contactPhone: '987654321',
         paymentMethod: 'ONLINE',
       });
     });
@@ -287,7 +288,7 @@ describe('PaymentStepPage', () => {
 
       expect(screen.getByText('Detalle del pago contraentrega')).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: 'Efectivo' })).not.toBeChecked();
-      expect(screen.getByRole('radio', { name: 'Yape' })).not.toBeChecked();
+      expect(screen.getByRole('radio', { name: 'Billetera virtual' })).not.toBeChecked();
       expect(await screen.findByRole('button', { name: 'Confirmar pedido S/ 68.50' })).toBeDisabled();
     });
 
@@ -298,7 +299,7 @@ describe('PaymentStepPage', () => {
       await user.click(screen.getByRole('radio', { name: 'Efectivo' }));
       await user.type(screen.getByLabelText(/¿Con cuánto pagarás\?/), '100');
 
-      await user.click(screen.getByRole('radio', { name: 'Pago en línea' }));
+      await user.click(screen.getByRole('radio', { name: 'Mercado Pago' }));
       expect(screen.queryByText('Detalle del pago contraentrega')).not.toBeInTheDocument();
       await user.click(screen.getByRole('radio', { name: 'Contraentrega' }));
 
@@ -310,7 +311,7 @@ describe('PaymentStepPage', () => {
       const user = userEvent.setup();
       renderPage();
       await chooseCash(user);
-      await user.click(screen.getByRole('radio', { name: 'Yape' }));
+      await user.click(screen.getByRole('radio', { name: 'Billetera virtual' }));
 
       expect(screen.queryByLabelText(/¿Con cuánto pagarás\?/)).not.toBeInTheDocument();
       expect(await screen.findByRole('button', { name: 'Confirmar pedido S/ 68.50' })).toBeEnabled();
@@ -359,6 +360,7 @@ describe('PaymentStepPage', () => {
         items: [{ productId: 1, quantity: 2 }],
         deliveryType: 'ENTREGA',
         addressId: 1,
+        contactPhone: '987654321',
         paymentMethod: 'CONTRAENTREGA',
         collection: { method: 'EFECTIVO', cashAmount: 100 },
       });
@@ -373,7 +375,7 @@ describe('PaymentStepPage', () => {
       await chooseCash(user);
       await user.click(screen.getByRole('radio', { name: 'Efectivo' }));
       await user.type(screen.getByLabelText(/¿Con cuánto pagarás\?/), '100');
-      await user.click(screen.getByRole('radio', { name: 'Yape' }));
+      await user.click(screen.getByRole('radio', { name: 'Billetera virtual' }));
 
       await user.click(await screen.findByRole('button', { name: 'Confirmar pedido S/ 60.00' }));
 
@@ -382,6 +384,7 @@ describe('PaymentStepPage', () => {
         expect.objectContaining({
           deliveryType: 'RECOJO',
           addressId: null,
+          contactPhone: '987654321',
           collection: { method: 'YAPE', cashAmount: null },
         }),
       );
@@ -402,7 +405,7 @@ describe('PaymentStepPage', () => {
       const user = userEvent.setup();
       renderPage();
       await chooseCash(user);
-      await user.click(screen.getByRole('radio', { name: 'Yape' }));
+      await user.click(screen.getByRole('radio', { name: 'Billetera virtual' }));
       const button = await screen.findByRole('button', { name: 'Confirmar pedido S/ 68.50' });
 
       await user.click(button);
@@ -423,7 +426,7 @@ describe('PaymentStepPage', () => {
       const user = userEvent.setup();
       renderPage();
       await chooseCash(user);
-      await user.click(screen.getByRole('radio', { name: 'Yape' }));
+      await user.click(screen.getByRole('radio', { name: 'Billetera virtual' }));
 
       await user.click(await screen.findByRole('button', { name: 'Confirmar pedido S/ 68.50' }));
 
@@ -438,11 +441,111 @@ describe('PaymentStepPage', () => {
       const user = userEvent.setup();
       renderPage();
       await chooseCash(user);
-      await user.click(screen.getByRole('radio', { name: 'Yape' }));
+      await user.click(screen.getByRole('radio', { name: 'Billetera virtual' }));
 
       await user.click(await screen.findByRole('button', { name: 'Confirmar pedido S/ 68.50' }));
 
       expect(await screen.findByText('No pudimos confirmar el pedido. Intenta de nuevo.')).toBeInTheDocument();
+    });
+  });
+
+  describe('cupón de descuento', () => {
+    const quote = { code: 'CEVICHE10', discount: 6, subtotal: 60 };
+    const rejection = (reason: string, message: string) =>
+      new AxiosError('unprocessable', '422', undefined, undefined, {
+        status: 422,
+        data: { error: reason, message },
+      } as AxiosResponse);
+
+    async function applyCoupon(user: ReturnType<typeof userEvent.setup>, code = 'ceviche10') {
+      await user.type(await screen.findByLabelText('Código de descuento'), code);
+      await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    }
+
+    it('aplicar un código válido muestra el descuento y el total con descuento', async () => {
+      vi.mocked(checkoutApi.quoteCoupon).mockResolvedValue(quote);
+      const user = userEvent.setup();
+      renderPage();
+
+      await applyCoupon(user);
+
+      expect(await screen.findByText('Descuento (CEVICHE10)')).toBeInTheDocument();
+      expect(summaryValue('Descuento (CEVICHE10)')).toBe('-S/ 6.00');
+      await waitFor(() => expect(summaryValue('Total')).toBe('S/ 62.50'));
+      expect(checkoutApi.quoteCoupon).toHaveBeenCalledWith('ceviche10', [{ productId: 1, quantity: 2 }]);
+      expect(checkoutApi.quoteCoupon).toHaveBeenCalledTimes(1);
+      expect(useCheckoutStore.getState().couponCode).toBe('CEVICHE10');
+    });
+
+    it('un código rechazado muestra el motivo bajo el campo y no aplica descuento', async () => {
+      vi.mocked(checkoutApi.quoteCoupon).mockRejectedValue(rejection('EXPIRED', 'Este código ya venció.'));
+      const user = userEvent.setup();
+      renderPage();
+
+      await applyCoupon(user, 'VENCIDO');
+
+      expect(await screen.findByText('Este código ya venció.')).toBeInTheDocument();
+      expect(summaryValue('Descuento')).toBe('S/ 0.00');
+      expect(useCheckoutStore.getState().couponCode).toBeNull();
+    });
+
+    it('quitar el cupón vuelve el descuento a cero', async () => {
+      vi.mocked(checkoutApi.quoteCoupon).mockResolvedValue(quote);
+      const user = userEvent.setup();
+      renderPage();
+      await applyCoupon(user);
+
+      await user.click(await screen.findByRole('button', { name: 'Quitar' }));
+
+      expect(summaryValue('Descuento')).toBe('S/ 0.00');
+      await waitFor(() => expect(summaryValue('Total')).toBe('S/ 68.50'));
+      expect(screen.getByLabelText('Código de descuento')).toBeInTheDocument();
+    });
+
+    it('envía el código al crear el pedido y paga el total con descuento', async () => {
+      vi.mocked(checkoutApi.quoteCoupon).mockResolvedValue(quote);
+      vi.mocked(checkoutApi.createOrder).mockResolvedValue({ orderId: 7, checkoutUrl: 'https://pay.example.com' });
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(await screen.findByRole('radio', { name: 'Mercado Pago' }));
+      await applyCoupon(user);
+
+      await user.click(await screen.findByRole('button', { name: 'Pagar S/ 62.50' }));
+
+      expect(checkoutApi.createOrder).toHaveBeenCalledWith(expect.objectContaining({ couponCode: 'CEVICHE10' }));
+    });
+
+    it('si el carrito cambia y el cupón deja de aplicar, se quita y se avisa', async () => {
+      vi.mocked(checkoutApi.quoteCoupon)
+        .mockResolvedValueOnce(quote)
+        .mockRejectedValueOnce(rejection('MIN_SUBTOTAL', 'Este código es válido desde una compra de S/ 40.00.'));
+      const user = userEvent.setup();
+      renderPage();
+      await applyCoupon(user);
+      await screen.findByText('Descuento (CEVICHE10)');
+
+      useCartStore.setState({ items: [{ productId: 1, quantity: 1 }] });
+
+      expect(
+        await screen.findByText('Quitamos el cupón CEVICHE10: Este código es válido desde una compra de S/ 40.00.'),
+      ).toBeInTheDocument();
+      expect(useCheckoutStore.getState().couponCode).toBeNull();
+      expect(summaryValue('Descuento')).toBe('S/ 0.00');
+    });
+
+    it('si el cupón deja de valer al crear el pedido, se quita y se muestra el motivo', async () => {
+      vi.mocked(checkoutApi.quoteCoupon).mockResolvedValue(quote);
+      vi.mocked(checkoutApi.createOrder).mockRejectedValue(rejection('EXHAUSTED', 'Ya no puedes usar este código.'));
+      const user = userEvent.setup();
+      renderPage();
+      await user.click(await screen.findByRole('radio', { name: 'Mercado Pago' }));
+      await applyCoupon(user);
+
+      await user.click(await screen.findByRole('button', { name: 'Pagar S/ 62.50' }));
+
+      expect(await screen.findByText('Ya no puedes usar este código.')).toBeInTheDocument();
+      expect(useCheckoutStore.getState().couponCode).toBeNull();
+      await waitFor(() => expect(summaryValue('Total')).toBe('S/ 68.50'));
     });
   });
 });

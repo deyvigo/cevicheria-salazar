@@ -18,7 +18,7 @@ Los actores, épicas e historias de usuario están en [`docs/`](docs/epicas.md).
 | Backend        | Spring Boot 4 (Java 21), Spring Security (JWT en cookies + OAuth2), Spring Data JPA, Flyway (Maven) |
 | Datos          | PostgreSQL con PostGIS, Redis (intentos de login y caché), Garage (S3, imágenes) |
 | Integraciones  | Google OAuth 2.0, Mercado Pago, SMTP                                            |
-| Infraestructura | VPS con Docker Compose, Traefik (TLS con Let's Encrypt), Cloudflare Pages      |
+| Infraestructura | VPS con Docker Compose, Traefik como override (TLS con Let's Encrypt), Cloudflare Pages |
 
 ## Estructura
 
@@ -49,7 +49,7 @@ El script:
 1. Levanta Postgres (con PostGIS), Redis y Garage con `docker-compose.dev.yml`.
 2. Genera `backend/.env` la primera vez (`APP_JWT_SECRET` y credenciales de Garage) e inicializa Garage (bucket `platos` e imágenes de ejemplo).
 3. Crea la cuenta de administrador de desarrollo la primera vez y muestra sus credenciales **una sola vez** (quedan en `APP_DEFAULT_ADMIN_EMAIL` y `APP_DEFAULT_ADMIN_PASSWORD` en `backend/.env`).
-4. Arranca backend y frontend y abre `/` en el navegador.
+4. Arranca backend y frontend (`http://localhost:5173/`).
 
 `Ctrl+C` detiene backend y frontend; Postgres, Redis y Garage siguen corriendo. Para bajarlos:
 

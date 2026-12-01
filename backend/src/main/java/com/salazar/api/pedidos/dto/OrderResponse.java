@@ -6,6 +6,7 @@ import com.salazar.api.pedidos.DeliveryType;
 import com.salazar.api.pedidos.Order;
 import com.salazar.api.pedidos.OrderStatus;
 import com.salazar.api.pedidos.PaymentMethod;
+import com.salazar.api.pedidos.RefundStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -17,6 +18,8 @@ public record OrderResponse(
         DeliveryType deliveryType,
         PaymentMethod paymentMethod,
         BigDecimal subtotal,
+        BigDecimal discount,
+        String couponCode,
         BigDecimal deliveryPrice,
         BigDecimal total,
         List<Item> items,
@@ -26,7 +29,10 @@ public record OrderResponse(
         BigDecimal cashAmount,
         BigDecimal change,
         String customerName,
+        String contactPhone,
         DeliveryStatus deliveryStatus,
+        String deliveryReason,
+        RefundStatus refundStatus,
         Address address,
         Instant purchasedAt,
         Instant paidAt) {
@@ -49,6 +55,8 @@ public record OrderResponse(
                 order.getDeliveryType(),
                 order.getPaymentMethod(),
                 order.getSubtotal(),
+                order.getDiscount(),
+                order.getCouponCode(),
                 order.getDeliveryPrice(),
                 order.getTotal(),
                 order.getItems().stream()
@@ -65,7 +73,10 @@ public record OrderResponse(
                 order.getCashAmount(),
                 order.getChange(),
                 confirmed ? customerName : null,
+                order.getContactPhone(),
                 order.getDeliveryStatus(),
+                order.getDeliveryReason(),
+                order.getRefundStatus(),
                 address,
                 order.getCreatedAt(),
                 order.getPaidAt());

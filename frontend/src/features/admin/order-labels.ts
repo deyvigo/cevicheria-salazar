@@ -1,5 +1,6 @@
 import type {
   AdminOrderRow,
+  CouponOrdersSummary,
   DeliveryStatus,
   DeliveryType,
   PaymentFilter,
@@ -7,14 +8,16 @@ import type {
 } from '@/features/admin/admin-order-api';
 
 export const DELIVERY_LABELS: Record<DeliveryStatus, string> = {
+  PENDIENTE: 'Pendiente',
+  CONFIRMADO: 'Confirmado',
   EN_PREPARACION: 'En preparación',
+  LISTO_PARA_RECOGER: 'Listo para recoger',
+  LISTO_PARA_ENVIO: 'Listo para envío',
   EN_CAMINO: 'En camino',
   ENTREGADO: 'Entregado',
-};
-
-export const ADVANCE_LABELS: Record<Exclude<DeliveryStatus, 'ENTREGADO'>, string> = {
-  EN_PREPARACION: 'Marcar en camino',
-  EN_CAMINO: 'Marcar entregado',
+  RECHAZADO: 'Rechazado',
+  CANCELADO: 'Cancelado',
+  FALLIDO: 'No entregado',
 };
 
 export const TYPE_LABELS: Record<DeliveryType, string> = { ENTREGA: 'Entrega', RECOJO: 'Recojo' };
@@ -22,7 +25,7 @@ export const TYPE_LABELS: Record<DeliveryType, string> = { ENTREGA: 'Entrega', R
 export const PAYMENT_LABELS: Record<PaymentFilter, string> = {
   ONLINE: 'Online',
   EFECTIVO: 'Efectivo',
-  YAPE: 'Yape',
+  YAPE: 'Billetera virtual',
 };
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
@@ -46,4 +49,19 @@ const DATE_TIME = new Intl.DateTimeFormat('es-PE', {
 
 export function formatDateTime(iso: string): string {
   return DATE_TIME.format(new Date(iso));
+}
+
+export function couponOrdersNoticeText({ pendingPayment, cancelled }: CouponOrdersSummary): string | null {
+  const parts: string[] = [];
+  if (pendingPayment > 0) {
+    parts.push(pendingPayment === 1 ? '1 pago en línea pendiente' : `${pendingPayment} pagos en línea pendientes`);
+  }
+  if (cancelled > 0) {
+    parts.push(cancelled === 1 ? '1 pago en línea vencido' : `${cancelled} pagos en línea vencidos`);
+  }
+  if (parts.length === 0) return null;
+  const total = pendingPayment + cancelled;
+  return `Además, ${parts.join(' y ')} ${total === 1 ? 'usó' : 'usaron'} este cupón. No ${
+    total === 1 ? 'aparece' : 'aparecen'
+  } aquí porque no se ${total === 1 ? 'compró' : 'compraron'}.`;
 }

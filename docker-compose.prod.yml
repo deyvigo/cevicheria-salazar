@@ -1,10 +1,10 @@
-# Production on the VPS. Expects the external Docker network "proxy" where Traefik runs
-# and a .env next to this file (see docs/guia-de-despliegue.md).
+# Production base, proxy-agnostic: nothing is published, so public routing comes from an override file
+# such as docker-compose.traefik.yml. Expects a .env next to this file (see docs/guia-de-despliegue.md).
 
 services:
   api:
-    build: ./backend
-    image: salazar-api:latest
+    # Published by .github/workflows/backend.yml: latest or sha-<commit>
+    image: ghcr.io/deyvigo/cevicheria-salazar/api:${API_IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: .env
     depends_on:
@@ -16,14 +16,6 @@ services:
         condition: service_started
     networks:
       - internal
-      - proxy
-    labels:
-      - traefik.enable=true
-      - traefik.docker.network=proxy
-      - traefik.http.routers.salazar-api.rule=Host(`${API_DOMAIN}`)
-      - traefik.http.routers.salazar-api.entrypoints=websecure
-      - traefik.http.routers.salazar-api.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}
-      - traefik.http.services.salazar-api.loadbalancer.server.port=8080
 
   postgres:
     build: ./docker/postgres
@@ -60,19 +52,9 @@ services:
       - garage_data:/var/lib/garage
     networks:
       - internal
-      - proxy
-    labels:
-      - traefik.enable=true
-      - traefik.docker.network=proxy
-      - traefik.http.routers.salazar-media.rule=Host(`${MEDIA_DOMAIN}`)
-      - traefik.http.routers.salazar-media.entrypoints=websecure
-      - traefik.http.routers.salazar-media.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}
-      - traefik.http.services.salazar-media.loadbalancer.server.port=3902
 
 networks:
   internal:
-  proxy:
-    external: true
 
 volumes:
   postgis_data:
