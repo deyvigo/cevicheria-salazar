@@ -67,7 +67,7 @@ Administrador con sesión iniciada. Visitante y Cliente no tienen acceso (ver Se
 - **Dado** una miniatura, **cuando** elijo **Quitar**, **entonces** sale de la lista sin afectar a las demás; no se pide confirmación porque nada cambia hasta guardar.
 - **Dado** que agrego, quito y reordeno imágenes, **cuando** guardo, **entonces** el plato queda con exactamente esas imágenes en ese orden: las nuevas se suben, las quitadas se borran del almacenamiento y las conservadas no se vuelven a subir.
 - **Dado** que cancelo o cierro el diálogo con cambios en las imágenes, **cuando** lo reabro, **entonces** veo las imágenes guardadas; no se subió ni borró nada.
-- **Dado** un archivo que no es JPEG, PNG o WebP, o que pesa más de 5 MB, **cuando** lo elijo, **entonces** se rechaza con un mensaje bajo el área ("Solo JPG, PNG o WebP de hasta 5 MB") y el resto de la selección se conserva.
+- **Dado** un archivo que no es JPEG, PNG o WebP, o que pesa más de 5 MB, **cuando** lo elijo, **entonces** se rechaza con un mensaje bajo el área ("Solo JPG, PNG o WebP de hasta 5 MB") (límite y mensaje del formulario actualizados por [HU-47](../hu-47-optimizar-imagenes/spec.md): 20 MB y conversión a WebP) y el resto de la selección se conserva.
 - **Dado** que ya hay 5 imágenes, **cuando** intento agregar otra, **entonces** el botón "Agregar imágenes" está deshabilitado y se indica el máximo ("Máximo 5 imágenes").
 - **Dado** que quito todas las imágenes, **cuando** intento guardar, **entonces** veo "Agrega al menos una imagen" y no se envía.
 
@@ -130,7 +130,7 @@ Administrador con sesión iniciada. Visitante y Cliente no tienen acceso (ver Se
 - **Eliminación**: lógica (`deleted_at`) y permitida para cualquier plato, sin restricciones (decisión del usuario). El plato eliminado desaparece de toda la app; no hay restauración en esta historia.
 - **Campos editables** (decisión del usuario): nombre, descripción, imágenes, precio, activo y disponible. Se agregan **categoría** (obligatoria; la historia dice "con foto, precio y categoría") y **stock** (`docs/diagrama-de-base-de-datos.md` ya declara que el administrador lo fija en HU-29, y sin él un plato nuevo quedaría con stock 0 y no se podría pedir).
 - **Imágenes como lista editable** (decisión del usuario): se muestran como arreglo ordenado para poder reordenar o quitar solo algunas; la primera es la principal (`position` menor, como en HU-07). Todo se aplica al pulsar "Guardar".
-- **Límites de imágenes** (propuesta por defecto): de 1 a 5 por plato, JPEG/PNG/WebP, hasta 5 MB cada una.
+- **Límites de imágenes** (propuesta por defecto): de 1 a 5 por plato, JPEG/PNG/WebP, hasta 5 MB cada una. Desde [HU-47](../hu-47-optimizar-imagenes/spec.md) el formulario acepta archivos de hasta 20 MB y los convierte a WebP (hasta 1200 px de ancho) antes de subirlos; el servidor mantiene el límite de 5 MB por imagen.
 - **Pantalla**: mismo patrón que Categorías (HU-31): tabla paginada de 15 en 15 por nombre, buscador, diálogo único para agregar y editar, diálogo de confirmación para eliminar.
 - **Búsqueda**: por nombre, sin distinguir mayúsculas ni tildes (reutiliza el criterio de HU-09), a diferencia de la de categorías.
 - **Interruptores**: el diálogo usa los interruptores (switch) del design system para Activo y Disponible; los de la tabla, que cambian el estado sin abrir el diálogo, son de HU-30.

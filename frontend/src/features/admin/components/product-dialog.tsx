@@ -75,12 +75,14 @@ export function ProductDialog({ open, product, onClose, onSaved }: ProductDialog
 
   const [images, setImages] = useState<ProductImageItem[]>(() => initialImages(product));
   const [imagesError, setImagesError] = useState<string | undefined>();
+  const [preparingImages, setPreparingImages] = useState(false);
 
   useEffect(() => {
     if (open) {
       reset(initialValues(product));
       setImages(initialImages(product));
       setImagesError(undefined);
+      setPreparingImages(false);
     }
   }, [open, product, reset]);
 
@@ -185,7 +187,12 @@ export function ProductDialog({ open, product, onClose, onSaved }: ProductDialog
           <Input fullWidth label="Precio (S/)" inputMode="decimal" error={errors.price?.message} {...register('price')} />
           <Input fullWidth label="Stock" inputMode="numeric" error={errors.stock?.message} {...register('stock')} />
         </div>
-        <ProductImagesField value={images} onChange={changeImages} error={imagesError} />
+        <ProductImagesField
+          value={images}
+          onChange={changeImages}
+          onPreparingChange={setPreparingImages}
+          error={imagesError}
+        />
         <div className="grid grid-cols-2 gap-5">
           {(['active', 'available'] as const).map((field) => (
             <div key={field} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
@@ -204,7 +211,10 @@ export function ProductDialog({ open, product, onClose, onSaved }: ProductDialog
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={(product !== undefined && !isDirty && !imagesChanged) || isSubmitting || noCategories}>
+          <Button
+            type="submit"
+            disabled={(product !== undefined && !isDirty && !imagesChanged) || isSubmitting || noCategories || preparingImages}
+          >
             Guardar
           </Button>
         </div>

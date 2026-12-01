@@ -1,15 +1,19 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError } from 'axios';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as productApi from '@/features/admin/admin-product-api';
 import { ProductDialog } from '@/features/admin/components/product-dialog';
+import { optimizeImage } from '@/features/admin/optimize-image';
 import * as catalogApi from '@/features/catalogo/catalog-api';
 import { QueryWrapper } from '@tests/utils/query-wrapper';
 
 vi.mock('@/features/admin/admin-product-api');
 vi.mock('@/features/catalogo/catalog-api');
+vi.mock('@/features/admin/optimize-image');
+
+const converted = (file: File) => new File(['w'], file.name.replace(/\.[^.]+$/, '.webp'), { type: 'image/webp' });
 
 const categories = [
   { id: 1, name: 'Entradas', slug: 'entradas' },
@@ -60,6 +64,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
     screen.getByLabelText('Archivos de imagen'),
     new File(['x'], 'foto.jpg', { type: 'image/jpeg' }),
   );
+  await screen.findByRole('img', { name: 'Imagen 1' });
 }
 
 describe('ProductDialog', () => {
@@ -68,6 +73,7 @@ describe('ProductDialog', () => {
     vi.mocked(catalogApi.getCategories).mockResolvedValue(categories);
     URL.createObjectURL = vi.fn(() => 'blob:preview');
     URL.revokeObjectURL = vi.fn();
+    vi.mocked(optimizeImage).mockImplementation(async (file) => converted(file));
   });
 
   it('al agregar abre vacío con Activo y Disponible desactivados', async () => {
@@ -133,8 +139,37 @@ describe('ProductDialog', () => {
       available: false,
     });
     expect(images).toHaveLength(1);
-    expect(images[0].file?.name).toBe('foto.jpg');
+    expect(images[0].file?.name).toBe('foto.webp');
+    expect(images[0].file?.type).toBe('image/webp');
     expect(onSaved).toHaveBeenCalledWith('Plato agregado');
+  });
+
+  it('"Guardar" queda deshabilitado mientras se preparan las imágenes', async () => {
+    let finish!: (file: File) => void;
+    vi.mocked(optimizeImage).mockReturnValue(
+      new Promise<File>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    vi.mocked(productApi.createProduct).mockResolvedValue(ceviche);
+    const user = userEvent.setup();
+    renderDialog();
+    await user.type(await screen.findByLabelText('Nombre'), 'Leche de tigre');
+    await user.type(screen.getByLabelText('Descripción'), 'Con ají limo');
+    await screen.findByRole('option', { name: 'Ceviches' });
+    await user.selectOptions(screen.getByLabelText('Categoría'), 'Ceviches');
+    await user.type(screen.getByLabelText('Precio (S/)'), '12.5');
+    await user.upload(screen.getByLabelText('Archivos de imagen'), new File(['x'], 'foto.jpg', { type: 'image/jpeg' }));
+
+    expect(await screen.findByText('Preparando imágenes…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+
+    await act(async () => finish(new File(['w'], 'foto.webp', { type: 'image/webp' })));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar' })).toBeEnabled());
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(productApi.createProduct).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(productApi.createProduct).mock.calls[0][1][0].file?.name).toBe('foto.webp');
   });
 
   it('al editar carga los valores y "Guardar" se habilita al cambiar algo, también el orden de las imágenes', async () => {
