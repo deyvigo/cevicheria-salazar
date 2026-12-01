@@ -30,7 +30,8 @@ Como el frontend usa el dominio raíz, los nameservers del dominio están en Clo
 ## Archivos de despliegue del repositorio
 
 - `backend/Dockerfile`: multi-stage (Maven + Java 21) que genera la imagen de la API.
-- `docker-compose.prod.yml`: `api`, `postgres` (PostGIS), `redis` y `garage`. Solo `api` y `garage` se unen a la red externa `proxy` de Traefik (etiquetas con `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER`, por defecto `letsencrypt`; el entrypoint debe llamarse `websecure`). Postgres, Redis y la API S3 de Garage no publican puertos.
+- `docker-compose.prod.yml`: base del despliegue, independiente del proxy. Define `api`, `postgres` (PostGIS), `redis` y `garage` en una red interna, sin puertos publicados.
+- `docker-compose.traefik.yml`: override que suma la red externa `proxy` de Traefik y sus etiquetas a `api` y `garage` (con `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER`, por defecto `letsencrypt`; el entrypoint debe llamarse `websecure`). Postgres, Redis y la API S3 de Garage siguen sin ruta pública. Con otro proxy se reemplaza este archivo por uno equivalente, sin tocar la base.
 - `docker/garage/garage.prod.toml`: configuración de Garage para el VPS.
 - `scripts/garage-init-prod.sh`: inicialización de Garage (ver [Garage](#garage)).
 
@@ -39,15 +40,16 @@ Los pagos en línea con Mercado Pago (HU-19) necesitan las variables `MP_ACCESS_
 ## Requisitos previos del VPS
 
 - Docker y Docker Compose instalados.
-- Traefik corriendo con Let's Encrypt y una red Docker llamada `proxy`.
+- Con el override de Traefik: Traefik corriendo con Let's Encrypt y una red Docker llamada `proxy`.
 - Firewall con solo los puertos 22, 80 y 443 abiertos. Docker salta `ufw` al publicar puertos; por eso Postgres, Redis y Garage S3 no llevan `ports:`.
-- Memoria suficiente para compilar con Maven (8 GB bastan). Actualizar: con la rama `deploy` ya mergeada (ver [Publicar cambios](#publicar-cambios)), `git pull` en el VPS y `docker compose -f docker-compose.prod.yml up -d --build`.
+- Memoria suficiente para compilar con Maven (8 GB bastan). Actualizar: con la rama `deploy` ya mergeada (ver [Publicar cambios](#publicar-cambios)), `git pull` en el VPS y `docker compose up -d --build` (con `COMPOSE_FILE` definido, ver [Variables de entorno de la API](#variables-de-entorno-de-la-api)).
 
 ## Variables de entorno de la API
 
 Archivo `.env` en la raíz del repositorio clonado en el VPS (junto a `docker-compose.prod.yml`), nunca en git.
 
 ```
+COMPOSE_FILE=docker-compose.prod.yml:docker-compose.traefik.yml
 API_DOMAIN=api.cevicheria-salazar.site
 MEDIA_DOMAIN=media.cevicheria-salazar.site
 TRAEFIK_CERT_RESOLVER=letsencrypt
@@ -92,7 +94,8 @@ APP_PUBLIC_API_URL=https://api.cevicheria-salazar.site
 
 Notas:
 
-- `SERVER_FORWARD_HEADERS_STRATEGY=framework` es imprescindible: sin él, detrás de Traefik Spring arma el `redirect_uri` de Google con `http://` y Google lo rechaza.
+- `COMPOSE_FILE` hace que `docker compose` combine la base con el override de Traefik sin repetir `-f docker-compose.prod.yml -f docker-compose.traefik.yml` en cada comando. `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER` solo los usa ese override.
+- `SERVER_FORWARD_HEADERS_STRATEGY=framework` es imprescindible: sin él, detrás de un proxy inverso Spring arma el `redirect_uri` de Google con `http://` y Google lo rechaza.
 - Generar secretos: `openssl rand -base64 48` para `APP_JWT_SECRET` y `DB_PASSWORD`; `openssl rand -hex 32` para `GARAGE_RPC_SECRET`.
 - Clave de Garage: `STORAGE_ACCESS_KEY=GK$(openssl rand -hex 12)` y `STORAGE_SECRET_KEY=$(openssl rand -hex 32)`; el script de inicialización la importa.
 - En producción `APP_DEFAULT_ADMIN_EMAIL` y `APP_DEFAULT_ADMIN_PASSWORD` son obligatorias: sin ellas la API no arranca. Cambiar la contraseña tras el primer acceso.
@@ -120,7 +123,7 @@ Para probar en local, añadir también `http://localhost:8080/login/oauth2/code/
 
 ## Garage
 
-Después de `docker compose -f docker-compose.prod.yml up -d`, una sola vez:
+Después de `docker compose up -d`, una sola vez:
 
 ```
 ./scripts/garage-init-prod.sh
@@ -137,7 +140,7 @@ La rama `deploy` es la que corre en producción; no hay CD, el PR solo actualiza
 1. Verificar en `develop` lo que se publica (`./mvnw test`, `pnpm test --run`, `pnpm build`).
 2. Abrir un PR de `develop` hacia `deploy` y mergearlo.
 3. Frontend: Cloudflare Pages compila y publica solo al mergear.
-4. Backend: en el VPS, `git pull` (rama `deploy`) y `docker compose -f docker-compose.prod.yml up -d --build`. Las migraciones Flyway se aplican al arrancar.
+4. Backend: en el VPS, `git pull` (rama `deploy`) y `docker compose up -d --build` (los archivos los toma de `COMPOSE_FILE`). Las migraciones Flyway se aplican al arrancar.
 5. Si los cambios añaden variables de entorno, agregarlas antes al `.env` del VPS; sin ellas la API puede no arrancar.
 
 ## Frontend en Cloudflare Pages
@@ -187,7 +190,7 @@ Consideraciones:
 2. Google Cloud Console y contraseña SMTP.
 3. Clonar el repositorio en el VPS (rama `deploy`).
 4. Crear el `.env` en la raíz.
-5. `docker compose -f docker-compose.prod.yml up -d --build` y `./scripts/garage-init-prod.sh`.
+5. `docker compose up -d --build` (con `COMPOSE_FILE` en el `.env`) y `./scripts/garage-init-prod.sh`.
 6. Proyecto de Cloudflare Pages con `VITE_API_URL`.
 7. Pruebas: login normal, login con Google, correo de recuperación, subir una imagen.
 
