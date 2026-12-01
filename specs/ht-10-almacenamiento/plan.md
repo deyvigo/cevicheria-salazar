@@ -43,7 +43,7 @@
 
 ### Base de datos
 
-Sin migraciones. Cambia `db/dev/R__sample_products.sql` (solo desarrollo): todas las imágenes de ejemplo pasan a la ruta `seed/dish.jpg` y un `UPDATE` repetible reescribe las rutas antiguas.
+Sin migraciones. Cambia `db/dev/R__sample_products.sql` (solo desarrollo): borra las filas de ejemplo anteriores (`path` con prefijo `seed/` o `seed-images/`, nunca las subidas desde `/admin`, que van a `products/`) y vuelve a insertar una lista explícita de plato → `seed-images/products/<slug>-<n>.webp`.
 
 ## Infraestructura de desarrollo
 
@@ -66,21 +66,25 @@ garage:
 
 `docker/garage/garage.toml` (commiteado, sin secretos: `rpc_secret` llega por `GARAGE_RPC_SECRET`): `replication_factor = 1`, `db_engine = "lmdb"`, `s3_region = "garage"`, `[s3_api] root_domain = ".s3.garage.localhost"`, `[s3_web] root_domain = ".web.garage.localhost"`, y el puerto de administración sin publicar.
 
-### `scripts/garage-init.sh` (idempotente)
+### Servicio `garage-init` (idempotente)
 
-La imagen de Garage solo trae `/garage` (sin shell), por lo que el script corre en el host y llama `docker compose exec -T garage /garage ...`:
+Imagen propia en `docker/garage/init/` (Alpine con `curl` y `jq`, script `init.sh`). Configura Garage por su API de administración (`http://garage:3903`, `Authorization: Bearer $GARAGE_ADMIN_TOKEN`). El puerto 3903 no se publica: solo se usa dentro de la red del compose. Pasos:
 
-1. Espera a que `garage status` responda.
-2. Si el nodo no tiene rol, `layout assign -z dc1 -c 1G <nodo>` y `layout apply --version <n+1>`.
-3. Si la clave no existe (`key info`), `key import --yes -n dev <STORAGE_ACCESS_KEY> <STORAGE_SECRET_KEY>`.
-4. Si el bucket no existe (`bucket info`), `bucket create platos`.
-5. `bucket allow --read --write --owner platos --key dev` y `bucket website --allow platos` (ya idempotentes).
-6. Sube `frontend/public/background.jpg` con `curl --aws-sigv4 "aws:amz:garage:s3"` a `seed/dish.jpg` (PUT idempotente).
+1. Espera a que `GET /v1/status` responda.
+2. Si el nodo no tiene rol, `POST /v1/layout` (zona `dc1`, capacidad `GARAGE_CAPACITY_BYTES`, por defecto 1 GB) y `POST /v1/layout/apply` con la versión siguiente.
+3. Si la clave no existe (`GET /v1/key?id=...` distinto de `200`), `POST /v1/key/import` con `STORAGE_ACCESS_KEY` y `STORAGE_SECRET_KEY`.
+4. Si el bucket no existe (`GET /v1/bucket?globalAlias=platos` distinto de `200`), `POST /v1/bucket`.
+5. `POST /v1/bucket/allow` (lectura, escritura y dueño para la clave) y `PUT /v1/bucket?id=...` con `websiteAccess` habilitado (ya idempotentes).
+6. Si se define `MEDIA_DOMAIN`, agrega ese alias global al bucket (lo que en producción hace hoy `garage-init-prod.sh`).
+
+### Servicio `seed-images`
+
+Contenedor `amazon/aws-cli` en la red del compose, que depende de que `garage-init` termine bien (`service_completed_successfully`). Hace `s3 sync` de `seed-images/products/` contra `http://garage:3900` hacia `s3://platos/seed-images/products/`: solo sube lo que cambió y no usa `--delete`, para no tocar las imágenes subidas desde `/admin`.
 
 ### `scripts/dev.sh`
 
 - Antes de levantar contenedores, crea `backend/.env` si falta y genera `GARAGE_RPC_SECRET`, `STORAGE_ACCESS_KEY` (`GK` + 24 hex) y `STORAGE_SECRET_KEY` (64 hex) cuando estén vacíos; además agrega al `.env` existente las claves `STORAGE_*` que le falten tomándolas de `.env.example`.
-- Exporta `GARAGE_RPC_SECRET` para `docker compose`, levanta `postgres redis garage`, ejecuta `garage-init.sh` y detiene `garage` junto con los otros al salir.
+- Genera también `GARAGE_ADMIN_TOKEN` (64 hex) si falta, levanta `postgres redis garage`, ejecuta `docker compose run --rm --no-deps --build garage-init` y luego `run --rm --no-deps seed-images` (uno por uno, para que la salida y el código de error lleguen al script) y detiene `garage` junto con los otros al salir.
 
 ## Pruebas
 
@@ -98,9 +102,9 @@ La imagen de Garage solo trae `/garage` (sin shell), por lo que el script corre 
 ## Decisiones
 
 - **SDK de AWS en vez de `io.minio`**: ata el código al protocolo S3 y no a un proveedor; el cliente de MinIO además no estaba usado por ninguna clase.
-- **Script en el host en vez de servicio `garage-init`**: la imagen de Garage no trae shell.
+- **Servicio `garage-init` con la API de administración**: la imagen de Garage no trae shell, así que la inicialización no puede ir dentro de ella. Al principio era un script en el host con `docker compose exec garage /garage`; se pasó a un contenedor propio que habla con la API de administración para no depender del repo ni del host, y poder reutilizarlo al desplegar con imágenes.
 - **Credenciales generadas, no fijas**: coherente con `APP_JWT_SECRET` y con la regla de no commitear secretos.
-- **Una sola foto de ejemplo**: se reutiliza `frontend/public/background.jpg`, así no se duplica un asset ni se mantienen decenas de imágenes.
+- **Fotos de ejemplo fuera de las imágenes Docker**: viven en `seed-images/products/` y se sincronizan con el bucket; no entran en la imagen del backend ni en la de Garage, así que cambiar una foto no obliga a reconstruir nada. La clave en el bucket es la misma ruta del repo y `product_images.path` guarda solo esa ruta relativa, por lo que el seed SQL no depende del entorno (`ImageUrlResolver` antepone `app.storage.public-base-url`). Al principio se usaba una sola foto (`frontend/public/background.jpg`) para todos los platos.
 - **Sin cambios en el frontend**: la URL llega completa en `imageUrl`; el cambio de proveedor es invisible para la pantalla.
 
 ## Impacto en docs/

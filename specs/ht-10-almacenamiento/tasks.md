@@ -16,6 +16,13 @@ Requiere `plan.md`. Cada tarea indica qué criterio(s) de `spec.md` cubre y cóm
 - [x] Actualizar `scripts/dev.sh`: generar `GARAGE_RPC_SECRET`, `STORAGE_ACCESS_KEY` y `STORAGE_SECRET_KEY` si faltan, agregar al `.env` existente las claves `STORAGE_*` ausentes, levantar `garage`, ejecutar `garage-init.sh` y detenerlo al salir — cubre: `dev.sh` deja todo listo — verificación: desde un `backend/.env` previo con `MINIO_*` y desde uno borrado, `./scripts/dev.sh` arranca el backend sin intervención.
 - [x] Cambiar el seed de dev (`R__sample_products.sql`) a `seed/dish.jpg` con el `UPDATE` de las rutas antiguas — cubre: tarjetas con foto en desarrollo — verificación: en `/ceviches` las tarjetas muestran la foto de ejemplo y no la de reemplazo.
 
+## Fotos reales por plato (cambio posterior)
+
+- [x] Buscar en Wikimedia Commons de 1 a 3 fotos por plato del seed, convertirlas a `.webp` (1200 px de ancho) en `seed-images/products/` y registrar autor, licencia y origen en `seed-images/CREDITS.md`; borrar `scripts/seed-images/` — verificación: cada archivo referenciado por el seed existe y figura en los créditos.
+- [x] Agregar el servicio `seed-images` (`amazon/aws-cli`) a `docker-compose.dev.yml` y usarlo en lugar de los `curl` — verificación: dos ejecuciones seguidas de `./scripts/dev.sh`; la segunda no sube nada, y `curl -I http://platos.web.garage.localhost:3902/seed-images/products/ceviche-mixto-1.webp` devuelve `200` con `image/webp`.
+- [x] Reescribir las imágenes de `R__sample_products.sql` con la lista explícita plato → ruta — verificación: el catálogo muestra una foto distinta por plato, el detalle tiene de 1 a 3 y `Plato sin foto` sigue sin imágenes.
+- [x] Reemplazar `scripts/garage-init.sh` por el servicio `garage-init` (imagen en `docker/garage/init/`, API de administración en el puerto 3903 sin publicar, `GARAGE_ADMIN_TOKEN` generado por `dev.sh`) — verificación: en un volumen nuevo aplica el layout, importa la clave y crea el bucket; en el volumen existente no cambia nada; `docker compose up -d seed-images` ejecuta primero `garage-init` y luego sube las fotos.
+
 ## Pruebas de integración
 
 - [x] Crear `StorageIT` con Garage en Testcontainers: subir, consultar, leer y borrar un objeto con el `S3Client` del contexto, y descargarlo sin credenciales por el puerto web con `Host: platos.web.garage.localhost`; repetir con un alias de dominio completo (`media.test`) — cubre: operaciones con el cliente del backend, lectura pública, mapeo de dominio de producción — verificación: `./mvnw test -Dtest='StorageIT'`.
