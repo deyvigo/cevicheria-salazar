@@ -73,6 +73,7 @@ Por ahora modela el dominio de **autenticación y registro** (épica [E1](epicas
   - `area`: polígono de la zona (`geometry(Polygon, 4326)` de PostGIS, latitud/longitud WGS 84) con índice GIST; un `CHECK (ST_IsValid(area))` impide polígonos con lados cruzados. Las zonas pueden superponerse.
   - `active`: si la zona se usa para cobrar el delivery (por defecto `true`). Una zona inactiva conserva su dibujo y tarifa.
   - `created_at`, `updated_at`: trazabilidad estándar. Eliminar una zona borra la fila (todavía nada la referencia).
+  - En desarrollo se cargan zonas de ejemplo (`db/dev/R__sample_delivery_zones.sql`: San Juan de Miraflores y Villa El Salvador), idempotentes por nombre, así que las que se editen desde el panel no se sobrescriben.
 
 - **orders**: pedido de un cliente (HU-19 y HU-20; confirmación por pantalla y por correo en HU-21).
   - `code`: código de pedido legible (`SAL-001042`), único y correlativo; sale de la secuencia `order_code_seq`.
