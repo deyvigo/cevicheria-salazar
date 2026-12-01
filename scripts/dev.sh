@@ -19,9 +19,19 @@ BACKEND_LOG="$LOG_DIR/backend.log"
 
 mkdir -p "$LOG_DIR"
 
+# BSD sed (macOS) needs an explicit suffix after -i and GNU sed (Linux) rejects a separate empty one; an attached suffix works on both
+sed_in_place() {
+  local file="${*: -1}"
+  sed -i.bak "$@" && rm -f "$file.bak"
+}
+
 if [ "$LAN" = true ]; then
-  DEFAULT_IFACE="$(route -n get default 2>/dev/null | awk '/interface:/ {print $2}')"
-  LAN_IP="$(ipconfig getifaddr "${DEFAULT_IFACE:-en0}" 2>/dev/null || true)"
+  if command -v ipconfig > /dev/null 2>&1; then
+    DEFAULT_IFACE="$(route -n get default 2>/dev/null | awk '/interface:/ {print $2}')"
+    LAN_IP="$(ipconfig getifaddr "${DEFAULT_IFACE:-en0}" 2>/dev/null || true)"
+  else
+    LAN_IP="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1)}')"
+  fi
   if [ -z "$LAN_IP" ]; then
     echo "!! No pude detectar la IP de la red local. Conéctate a una red Wi-Fi e intenta de nuevo." >&2
     exit 1
@@ -40,13 +50,13 @@ while IFS= read -r line; do
   key="${line%%=*}"
   grep -q "^$key=" "$BACKEND_DIR/.env" || echo "$line" >> "$BACKEND_DIR/.env"
 done < <(grep -E '^(STORAGE_|GARAGE_|APP_DEFAULT_ADMIN_)[A-Z_]+=' "$BACKEND_DIR/.env.example")
-sed -i '' '/^MINIO_/d' "$BACKEND_DIR/.env"
+sed_in_place '/^MINIO_/d' "$BACKEND_DIR/.env"
 
 ensure_secret() {
   local name="$1" value="$2"
   if [ -z "$(grep "^$name=" "$BACKEND_DIR/.env" | cut -d'=' -f2-)" ]; then
     echo "==> Generando $name en backend/.env (primera vez)..."
-    sed -i '' "s|^$name=.*|$name=$value|" "$BACKEND_DIR/.env"
+    sed_in_place "s|^$name=.*|$name=$value|" "$BACKEND_DIR/.env"
   fi
 }
 ADMIN_PASSWORD_IS_NEW=false
@@ -74,7 +84,7 @@ echo "==> Levantando Postgres, Redis y Garage..."
 docker compose -f "$ROOT_DIR/docker-compose.dev.yml" up -d postgres redis garage
 
 echo "==> Esperando a que Postgres acepte conexiones..."
-until docker exec salazar-cevicheria-postgres-1 pg_isready -U salazar -d salazar_dev > /dev/null 2>&1; do
+until docker compose -f "$ROOT_DIR/docker-compose.dev.yml" exec -T postgres pg_isready -U salazar -d salazar_dev > /dev/null 2>&1; do
   sleep 1
 done
 
