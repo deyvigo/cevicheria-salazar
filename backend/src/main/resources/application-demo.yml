@@ -1,0 +1,7 @@
+# Active together with prod (SPRING_PROFILES_ACTIVE=prod,demo): keeps the production settings and only adds the sample data
+spring:
+  config:
+    activate:
+      on-profile: demo
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev

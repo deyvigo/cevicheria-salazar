@@ -30,10 +30,11 @@ Como el frontend usa el dominio raíz, los nameservers del dominio están en Clo
 ## Archivos de despliegue del repositorio
 
 - `backend/Dockerfile`: multi-stage (Maven + Java 21) que genera la imagen de la API. No se compila en el servidor: la publica GitHub Actions (ver [Imagen de la API](#imagen-de-la-api)).
-- `docker-compose.prod.yml`: base del despliegue, independiente del proxy. Define `api`, `postgres` (PostGIS), `redis` y `garage` en una red interna, sin puertos publicados.
+- `docker-compose.prod.yml`: base del despliegue, independiente del proxy. Define `api`, `postgres` (PostGIS), `redis`, `garage` y `garage-init` (contenedor de un solo uso que inicializa Garage) en una red interna, sin puertos publicados. Todas las imágenes vienen de GitHub Container Registry, salvo Redis y Garage, que son las oficiales.
 - `docker-compose.traefik.yml`: override que suma la red externa `proxy` de Traefik y sus etiquetas a `api` y `garage` (con `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER`, por defecto `letsencrypt`; el entrypoint debe llamarse `websecure`). Postgres, Redis y la API S3 de Garage siguen sin ruta pública. Con otro proxy se reemplaza este archivo por uno equivalente, sin tocar la base.
-- `docker/garage/garage.prod.toml`: configuración de Garage para el VPS.
-- `scripts/garage-init-prod.sh`: inicialización de Garage (ver [Garage](#garage)).
+- `docker-compose.demo.yml`: override para un servidor de prueba con platos y fotos de ejemplo (ver [Servidor de prueba (demo)](#servidor-de-prueba-demo)).
+- `docker/garage/garage.prod.toml`: configuración de Garage para el VPS, con la API de administración habilitada solo dentro de la red de Docker.
+- `docker/garage/init/`, `docker/postgres/` y `seed-images/`: los `Dockerfile` de las imágenes `garage-init`, `postgis` y `seed-images` (ver [Imágenes de infraestructura](#imágenes-de-infraestructura)).
 
 Los pagos en línea con Mercado Pago (HU-19) necesitan las variables `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` y `APP_PUBLIC_API_URL` (ver [Mercado Pago](#mercado-pago)). Sin ellas la API arranca igual, pero crear un pedido en línea responde `502`.
 
@@ -52,6 +53,7 @@ Archivo `.env` en la raíz del repositorio clonado en el VPS (junto a `docker-co
 ```
 COMPOSE_FILE=docker-compose.prod.yml:docker-compose.traefik.yml
 API_IMAGE_TAG=latest
+INFRA_IMAGE_TAG=latest
 API_DOMAIN=api.cevicheria-salazar.site
 MEDIA_DOMAIN=media.cevicheria-salazar.site
 TRAEFIK_CERT_RESOLVER=letsencrypt
@@ -76,6 +78,7 @@ STORAGE_SECRET_KEY=<secreto de Garage>
 STORAGE_BUCKET=platos
 STORAGE_PUBLIC_BASE_URL=https://media.cevicheria-salazar.site
 GARAGE_RPC_SECRET=<64 caracteres hex>
+GARAGE_ADMIN_TOKEN=<64 caracteres hex>
 
 APP_DEFAULT_ADMIN_EMAIL=<correo del administrador>
 APP_DEFAULT_ADMIN_PASSWORD=<8+ caracteres, letras y números>
@@ -98,10 +101,11 @@ Notas:
 
 - `COMPOSE_FILE` hace que `docker compose` combine la base con el override de Traefik sin repetir `-f docker-compose.prod.yml -f docker-compose.traefik.yml` en cada comando. `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER` solo los usa ese override.
 - `SERVER_FORWARD_HEADERS_STRATEGY=framework` es imprescindible: sin él, detrás de un proxy inverso Spring arma el `redirect_uri` de Google con `http://` y Google lo rechaza.
-- Generar secretos: `openssl rand -base64 48` para `APP_JWT_SECRET` y `DB_PASSWORD`; `openssl rand -hex 32` para `GARAGE_RPC_SECRET`.
-- Clave de Garage: `STORAGE_ACCESS_KEY=GK$(openssl rand -hex 12)` y `STORAGE_SECRET_KEY=$(openssl rand -hex 32)`; el script de inicialización la importa.
+- `INFRA_IMAGE_TAG` elige la etiqueta de las imágenes `garage-init`, `postgis` y `seed-images`, igual que `API_IMAGE_TAG` con la API.
+- Generar secretos: `openssl rand -base64 48` para `APP_JWT_SECRET` y `DB_PASSWORD`; `openssl rand -hex 32` para `GARAGE_RPC_SECRET` y `GARAGE_ADMIN_TOKEN`.
+- Clave de Garage: `STORAGE_ACCESS_KEY=GK$(openssl rand -hex 12)` y `STORAGE_SECRET_KEY=$(openssl rand -hex 32)`; el contenedor `garage-init` la importa.
 - En producción `APP_DEFAULT_ADMIN_EMAIL` y `APP_DEFAULT_ADMIN_PASSWORD` son obligatorias: sin ellas la API no arranca. Cambiar la contraseña tras el primer acceso.
-- El perfil `prod` no carga `db/dev`, así que los datos de ejemplo no llegan a producción.
+- El perfil `prod` no carga `db/dev`, así que los datos de ejemplo no llegan a producción. Solo un servidor de prueba los carga, con el perfil `demo` (ver [Servidor de prueba (demo)](#servidor-de-prueba-demo)).
 
 ## Google OAuth
 
@@ -125,13 +129,7 @@ Para probar en local, añadir también `http://localhost:8080/login/oauth2/code/
 
 ## Garage
 
-Después de `docker compose up -d`, una sola vez:
-
-```
-./scripts/garage-init-prod.sh
-```
-
-El script asigna el layout del nodo, importa la clave, crea el bucket `platos`, da permisos de lectura y escritura, activa el modo web y añade el alias `MEDIA_DOMAIN` al bucket. Es idempotente.
+No hay pasos manuales: `docker compose up -d` levanta `garage-init`, que usa la API de administración de Garage (`GARAGE_ADMIN_TOKEN`) para asignar el layout del nodo (20 GB), importar la clave de la aplicación, crear el bucket `platos`, darle permisos de lectura y escritura, activar el modo web y añadir el alias `MEDIA_DOMAIN`. Es idempotente: corre en cada `up -d` y termina sin cambios si todo ya existe. La API espera a que termine bien. Si algo falla, `docker compose logs garage-init`.
 
 Traefik enruta `media.cevicheria-salazar.site` al puerto 3902 de Garage. La API usa el puerto 3900 por la red interna de Docker.
 
@@ -143,6 +141,33 @@ El workflow `.github/workflows/backend.yml` construye la imagen con `backend/Doc
 
 La primera vez que se publica, el paquete queda privado. Para que el servidor la descargue sin credenciales, en GitHub: **Packages > api > Package settings > Change visibility > Public** (el repositorio ya es público). Si se prefiere privado, en el servidor `docker login ghcr.io` con un token personal con permiso `read:packages`.
 
+## Imágenes de infraestructura
+
+El workflow `.github/workflows/infra-images.yml` construye tres imágenes pequeñas, con el mismo esquema que la de la API (solo construye en los PR y publica `latest` y `sha-<commit>` en cada push a `deploy`, y solo corre si cambiaron sus carpetas):
+
+| Imagen | Carpeta | Para qué |
+|---|---|---|
+| `ghcr.io/deyvigo/cevicheria-salazar/garage-init` | `docker/garage/init/` | Inicializa Garage al arrancar |
+| `ghcr.io/deyvigo/cevicheria-salazar/postgis` | `docker/postgres/` | PostgreSQL 16 con PostGIS (la oficial no publica arm64, y el servidor ya no la compila) |
+| `ghcr.io/deyvigo/cevicheria-salazar/seed-images` | `seed-images/` | Fotos de ejemplo y su sincronización con Garage (solo demo) |
+
+Igual que con la API, la primera vez cada paquete queda privado: hacerlos públicos en **Packages > (paquete) > Package settings > Change visibility**.
+
+## Servidor de prueba (demo)
+
+Un servidor de prueba usa las mismas imágenes y suma el override `docker-compose.demo.yml`, que:
+
+- activa el perfil `demo` de la API (`SPRING_PROFILES_ACTIVE=prod,demo`): conserva la configuración de producción y solo agrega los datos de ejemplo (platos, zonas de delivery y cupones de `db/dev`);
+- levanta `seed-images`, que espera a `garage-init` y sube las fotos de `seed-images/products/` al bucket (`s3 sync --size-only`, sin borrar lo que se haya subido desde `/admin`).
+
+En el `.env` del servidor de prueba:
+
+```
+COMPOSE_FILE=docker-compose.prod.yml:docker-compose.traefik.yml:docker-compose.demo.yml
+```
+
+Producción real no incluye ese archivo en `COMPOSE_FILE`, así que no recibe datos ni fotos de ejemplo.
+
 ## Publicar cambios
 
 La rama `deploy` es la que corre en producción. Los tests corren en GitHub Actions (CI) en cada push y PR, y el PR hacia `deploy` debe tener los checks en verde antes de mergear; al mergearlo se publica la imagen `latest` de la API (ver [Imagen de la API](#imagen-de-la-api)).
@@ -151,7 +176,7 @@ La rama `deploy` es la que corre en producción. Los tests corren en GitHub Acti
 2. Abrir un PR de `develop` hacia `deploy` y mergearlo.
 3. Frontend: Cloudflare Pages compila y publica solo al mergear.
 4. Backend: cuando el workflow de la rama `deploy` termina en verde, en el VPS `git pull` (rama `deploy`, por los archivos de Compose y Garage), `docker compose pull` y `docker compose up -d` (los archivos los toma de `COMPOSE_FILE`). Las migraciones Flyway se aplican al arrancar.
-5. Si los cambios añaden variables de entorno, agregarlas antes al `.env` del VPS; sin ellas la API puede no arrancar.
+5. Si los cambios añaden variables de entorno, agregarlas antes al `.env` del VPS; sin ellas la API puede no arrancar. Garage no necesita pasos manuales: `garage-init` corre solo en cada `up -d`.
 
 ## Frontend en Cloudflare Pages
 
@@ -200,7 +225,7 @@ Consideraciones:
 2. Google Cloud Console y contraseña SMTP.
 3. Clonar el repositorio en el VPS (rama `deploy`).
 4. Crear el `.env` en la raíz.
-5. `docker compose pull`, `docker compose up -d --build` (con `COMPOSE_FILE` en el `.env`; `--build` solo construye la imagen de PostgreSQL) y `./scripts/garage-init-prod.sh`.
+5. `docker compose pull` y `docker compose up -d` (con `COMPOSE_FILE` en el `.env`); `garage-init` deja Garage listo solo.
 6. Proyecto de Cloudflare Pages con `VITE_API_URL`.
 7. Pruebas: login normal, login con Google, correo de recuperación, subir una imagen.
 

@@ -1,4 +1,4 @@
-# Single-node Garage for the VPS; the RPC secret comes from GARAGE_RPC_SECRET
+# Single-node Garage for the VPS; the RPC secret and admin token come from GARAGE_RPC_SECRET and GARAGE_ADMIN_TOKEN
 metadata_dir = "/var/lib/garage/meta"
 data_dir = "/var/lib/garage/data"
 db_engine = "lmdb"
@@ -17,3 +17,7 @@ root_domain = ".s3.garage.internal"
 bind_addr = "[::]:3902"
 root_domain = ".web.garage.internal"
 index = "index.html"
+
+# Only reachable inside the compose network: garage-init is the sole client
+[admin]
+api_bind_addr = "[::]:3903"
