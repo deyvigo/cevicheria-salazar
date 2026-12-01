@@ -25,7 +25,7 @@ Definido en `docs/diagrama-de-arquitectura.md` y `docs/diagrama-de-despliegue.md
 - **Backend**: **Spring Boot** (Java). Capas: Seguridad (Spring Security, JWT en cookies + OAuth2) → Controladores REST → Servicios (lógica de negocio) → Repositorios (Spring Data JPA).
 - **Datos**: PostgreSQL con la extensión PostGIS (zonas de delivery; imagen propia en `docker/postgres/Dockerfile` porque `postgis/postgis` no publica arm64) (base de datos principal, ver `docs/diagrama-de-base-de-datos.md`), Redis (intentos de login y caché, en memoria, sin persistencia), Garage (almacenamiento de objetos compatible con S3 para las imágenes de platos; el backend lo usa con el SDK de AWS S3, ver `specs/ht-10-almacenamiento/`).
 - **Servicios externos**: Google OAuth 2.0 (login social), Mercado Pago (pasarela de pagos, Checkout Pro), servidor SMTP (correos y confirmaciones).
-- **Infraestructura**: VPS con Docker Compose, Traefik como proxy inverso (TLS con Let's Encrypt).
+- **Infraestructura**: VPS con Docker Compose, Traefik como proxy inverso (TLS con Let's Encrypt). `docker-compose.prod.yml` no depende del proxy; las rutas de Traefik van en el override `docker-compose.traefik.yml`.
 
 ## Comandos
 
