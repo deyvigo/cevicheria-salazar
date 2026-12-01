@@ -18,8 +18,8 @@ services:
       - internal
 
   postgres:
-    build: ./docker/postgres
-    image: salazar-postgis:16
+    # Published by .github/workflows/infra-images.yml
+    image: ghcr.io/deyvigo/cevicheria-salazar/postgis:${INFRA_IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       POSTGRES_DB: salazar
