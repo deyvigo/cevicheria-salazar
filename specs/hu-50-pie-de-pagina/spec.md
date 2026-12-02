@@ -1,7 +1,7 @@
 # Spec: HU-50 — Pie de página de la tienda
 
 **Épica**: [E2. Catálogo de productos](../../docs/epicas.md#e2)
-**Estado**: En implementación
+**Estado**: Hecha
 
 ## Objetivo
 
