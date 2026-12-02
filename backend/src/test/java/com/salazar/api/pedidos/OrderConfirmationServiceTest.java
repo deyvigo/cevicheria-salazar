@@ -15,6 +15,7 @@ import com.salazar.api.auth.UserRepository;
 import com.salazar.api.auth.UserRole;
 import com.salazar.api.common.mail.MailService;
 import com.salazar.api.common.mail.OrderConfirmationMail;
+import com.salazar.api.common.mail.OrderStatusMail;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
@@ -60,12 +61,14 @@ class OrderConfirmationServiceTest {
         assertThat(sent.customerName()).isEqualTo("Ana Pérez");
         assertThat(sent.deliveryCode()).isEqualTo("4827");
         assertThat(sent.receiving()).isEqualTo("Recojo en tienda");
-        assertThat(sent.delivery()).isEqualTo("Recojo en tienda, sin costo");
+        assertThat(sent.detail().delivery()).isEqualTo("Recojo en tienda, sin costo");
         assertThat(sent.paymentSummary()).contains("S/ 100.00").contains("vuelto S/ 31.50");
         assertThat(sent.paymentStatus()).isEqualTo("Pago pendiente al recibir");
         // 04:30 UTC is still the previous evening in Lima
         assertThat(sent.purchasedAt()).contains("7").contains("23:30");
         assertThat(sent.paidAt()).isEqualTo("Pendiente, se paga al recibir");
+        assertThat(sent.steps()).extracting(OrderStatusMail.Step::label).containsExactly("Recibido", "Confirmado", "Preparando", "Listo para recoger", "Recogido");
+        assertThat(sent.currentStep()).isZero();
     }
 
     @Test
@@ -109,7 +112,7 @@ class OrderConfirmationServiceTest {
         assertThat(captor.getValue().paymentStatus()).isEqualTo("Pagado");
         assertThat(captor.getValue().paymentSummary()).isEqualTo("Pago en línea");
         assertThat(captor.getValue().paidAt()).doesNotContain("Pendiente");
-        assertThat(captor.getValue().discount()).isNull();
+        assertThat(captor.getValue().detail().discount()).isNull();
     }
 
     @Test
@@ -124,7 +127,8 @@ class OrderConfirmationServiceTest {
 
         ArgumentCaptor<OrderConfirmationMail> captor = ArgumentCaptor.forClass(OrderConfirmationMail.class);
         verify(mail).sendOrderConfirmationEmail(captor.capture());
-        assertThat(captor.getValue().discount()).isEqualTo("Descuento (CEVICHE10): - S/ 6.00");
-        assertThat(captor.getValue().total()).isEqualTo("S/ 62.50");
+        assertThat(captor.getValue().detail().discountLabel()).isEqualTo("Descuento (CEVICHE10)");
+        assertThat(captor.getValue().detail().discount()).isEqualTo("- S/ 6.00");
+        assertThat(captor.getValue().detail().total()).isEqualTo("S/ 62.50");
     }
 }

@@ -224,7 +224,7 @@ class MercadoPagoWebhookControllerIT extends OrderITSupport {
         assertThat(mail.paymentStatus()).isEqualTo("Pagado");
         assertThat(mail.paymentSummary()).isEqualTo("Pago en línea");
         assertThat(mail.paidAt()).doesNotContain("Pendiente");
-        assertThat(mail.total()).isEqualTo("S/ 60.00");
+        assertThat(mail.detail().total()).isEqualTo("S/ 60.00");
     }
 
     @Test

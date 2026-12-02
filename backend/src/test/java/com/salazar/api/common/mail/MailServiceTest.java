@@ -10,10 +10,14 @@ import static org.mockito.Mockito.when;
 import com.salazar.api.auth.PasswordResetProperties;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.List;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 
@@ -81,10 +85,27 @@ class MailServiceTest {
     }
 
     private OrderConfirmationMail confirmation(String name, String reference) {
-        return confirmation(name, reference, null);
+        return confirmation(name, reference, false);
     }
 
-    private OrderConfirmationMail confirmation(String name, String reference, String discount) {
+    private static final List<OrderStatusMail.Step> STEPS = List.of(
+            new OrderStatusMail.Step("Recibido", "received"),
+            new OrderStatusMail.Step("Confirmado", "confirmed"),
+            new OrderStatusMail.Step("Preparando", "preparing"),
+            new OrderStatusMail.Step("En camino", "delivery"),
+            new OrderStatusMail.Step("Entregado", "done"));
+
+    private static OrderDetail detail(boolean discounted) {
+        return new OrderDetail(
+                List.of(new OrderDetail.Line("Ceviche clásico", 2, "S/ 30.00", "S/ 60.00")),
+                "S/ 60.00",
+                discounted ? "Descuento (CEVICHE10)" : null,
+                discounted ? "- S/ 6.00" : null,
+                "S/ 8.50",
+                discounted ? "S/ 62.50" : "S/ 68.50");
+    }
+
+    private OrderConfirmationMail confirmation(String name, String reference, boolean discounted) {
         return new OrderConfirmationMail(
                 "maria@correo.com",
                 "María",
@@ -93,16 +114,71 @@ class MailServiceTest {
                 "Díselo al repartidor al recibir tu pedido.",
                 name,
                 "Pagado",
-                "En preparación",
                 "Entrega a domicilio - Casa: Av. Arequipa 123 (" + reference + ")",
                 "Pago en línea",
-                java.util.List.of(new OrderConfirmationMail.Line("Ceviche clásico", 2, "S/ 30.00", "S/ 60.00")),
-                "S/ 60.00",
-                discount,
-                "S/ 8.50",
-                "S/ 68.50",
+                detail(discounted),
                 "7 nov 2026, 14:30",
-                "7 nov 2026, 14:35");
+                "7 nov 2026, 14:35",
+                STEPS,
+                0);
+    }
+
+    @Test
+    void statusBodyFillsTheProgressLineUpToTheCurrentStep() {
+        OrderStatusMail mail = new OrderStatusMail(
+                "ana@correo.com", "Ana", "SAL-001042", "Estamos preparando tu pedido",
+                STEPS,
+                2,
+                null);
+
+        String body = service().buildOrderStatusBody(mail);
+
+        assertThat(body).contains("Cevichería Salazar", "Hola Ana,", "Estamos preparando tu pedido", "SAL-001042", "Preparando");
+        assertThat(body).contains("cid:received-done", "cid:confirmed-done", "cid:preparing-current", "cid:delivery-pending", "cid:done-pending");
+        assertThat(body.split("background:#f0883a", -1)).hasSize(4);
+        assertThat(body.split("background:#d8e2e8", -1)).hasSize(3);
+        assertThat(body).doesNotContain("Detalle del pedido");
+    }
+
+    @Test
+    void statusBodyListsTheDishesAndAmountsWhenTheMilestoneCarriesThem() {
+        OrderStatusMail mail = new OrderStatusMail(
+                "ana@correo.com", "Ana", "SAL-001042", "Pedido entregado, ¡buen provecho!", STEPS, 4, detail(true));
+
+        String body = service().buildOrderStatusBody(mail);
+
+        assertThat(body)
+                .contains("Detalle del pedido", "Ceviche clásico", "S/ 60.00", "Descuento (CEVICHE10)", "- S/ 6.00", "Delivery", "S/ 8.50", "S/ 62.50")
+                .contains("cid:done-current", "cid:delivery-done");
+    }
+
+    @Test
+    void everyStatusIconHasABundledImage() {
+        for (String icon : List.of("received", "confirmed", "preparing", "pickup", "delivery", "done")) {
+            for (String state : List.of("done", "current", "pending")) {
+                assertThat(new ClassPathResource("mail/icons/" + icon + "-" + state + ".png").exists()).as(icon + "-" + state).isTrue();
+            }
+        }
+    }
+
+    @Test
+    void sendsTheStatusEmailWithItsIconsInline() throws Exception {
+        JavaMailSender sender = mock(JavaMailSender.class);
+        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
+        when(sender.createMimeMessage()).thenReturn(message);
+        ObjectProvider<JavaMailSender> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(sender);
+        OrderStatusMail mail = new OrderStatusMail(
+                "ana@correo.com", "Ana", "SAL-001042", "Tu pedido va en camino",
+                List.of(new OrderStatusMail.Step("Recibido", "received"), new OrderStatusMail.Step("En camino", "delivery")), 1, null);
+
+        new MailService(provider, properties, "no-reply@salazar.pe").sendOrderStatusEmail(mail);
+
+        verify(sender).send(message);
+        message.saveChanges();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        message.writeTo(out);
+        assertThat(out.toString(StandardCharsets.UTF_8)).contains("Content-ID: <received-done>", "Content-ID: <delivery-current>");
     }
 
     @Test
@@ -116,9 +192,11 @@ class MailServiceTest {
                 .contains("Díselo al repartidor al recibir tu pedido.")
                 .contains("María Quispe")
                 .contains("Pagado")
-                .contains("En preparación")
                 .contains("Av. Arequipa 123")
                 .contains("Pago en línea")
+                .contains("Hemos recibido tu pedido, esperando confirmación")
+                .contains("cid:received-current", "cid:confirmed-pending")
+                .contains("Detalle del pedido")
                 .contains("Ceviche clásico")
                 .contains("S/ 60.00")
                 .contains("S/ 8.50")
@@ -130,11 +208,10 @@ class MailServiceTest {
     @Test
     void confirmationBodyShowsTheDiscountOnlyWhenThereIsOne() {
         String without = service().buildOrderConfirmationBody(confirmation("María Quispe", "Puerta verde"));
-        String with = service().buildOrderConfirmationBody(
-                confirmation("María Quispe", "Puerta verde", "Descuento (CEVICHE10): - S/ 6.00"));
+        String with = service().buildOrderConfirmationBody(confirmation("María Quispe", "Puerta verde", true));
 
         assertThat(without).doesNotContain("Descuento");
-        assertThat(with).contains("Descuento (CEVICHE10): - S/ 6.00");
+        assertThat(with).contains("Descuento (CEVICHE10)", "- S/ 6.00");
     }
 
     @Test
@@ -154,7 +231,7 @@ class MailServiceTest {
         service().sendOrderConfirmationEmail(confirmation("María Quispe", "Puerta verde"));
 
         verify(sender).send(message);
-        assertThat(message.getSubject()).isEqualTo("Confirmación de tu pedido SAL-001042 - Salazar");
+        assertThat(message.getSubject()).isEqualTo("Confirmación de tu pedido SAL-001042 - Cevichería Salazar");
         assertThat(message.getAllRecipients()[0].toString()).isEqualTo("maria@correo.com");
     }
 

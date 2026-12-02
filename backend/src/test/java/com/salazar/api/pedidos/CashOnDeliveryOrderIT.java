@@ -235,14 +235,13 @@ class CashOnDeliveryOrderIT extends OrderITSupport {
         assertThat(mail.deliveryCode()).matches("[0-9]{4}");
         assertThat(mail.deliveryCodeHint()).contains("repartidor");
         assertThat(mail.paymentStatus()).isEqualTo("Pago pendiente al recibir");
-        assertThat(mail.deliveryStatus()).isEqualTo("Pendiente de confirmación");
         assertThat(mail.receiving()).contains("Casa").contains("Av. Arequipa 123, Lince").contains("Puerta verde");
         assertThat(mail.paymentSummary()).contains("S/ 100.00").contains("vuelto S/ 31.50");
-        assertThat(mail.items()).hasSize(1);
-        assertThat(mail.items().get(0).lineTotal()).isEqualTo("S/ 60.00");
-        assertThat(mail.subtotal()).isEqualTo("S/ 60.00");
-        assertThat(mail.delivery()).isEqualTo("S/ 8.50");
-        assertThat(mail.total()).isEqualTo("S/ 68.50");
+        assertThat(mail.detail().items()).hasSize(1);
+        assertThat(mail.detail().items().get(0).lineTotal()).isEqualTo("S/ 60.00");
+        assertThat(mail.detail().subtotal()).isEqualTo("S/ 60.00");
+        assertThat(mail.detail().delivery()).isEqualTo("S/ 8.50");
+        assertThat(mail.detail().total()).isEqualTo("S/ 68.50");
         assertThat(mail.paidAt()).isEqualTo("Pendiente, se paga al recibir");
         assertThat(jdbcTemplate.queryForObject(
                         "SELECT confirmation_sent_at IS NOT NULL FROM orders WHERE id = ?", Boolean.class, orderId))
@@ -258,7 +257,7 @@ class CashOnDeliveryOrderIT extends OrderITSupport {
         OrderConfirmationMail mail = confirmationEmail();
 
         assertThat(mail.receiving()).isEqualTo("Recojo en tienda");
-        assertThat(mail.delivery()).isEqualTo("Recojo en tienda, sin costo");
+        assertThat(mail.detail().delivery()).isEqualTo("Recojo en tienda, sin costo");
         assertThat(mail.deliveryCodeHint()).contains("al recoger");
         assertThat(mail.paymentSummary()).contains("billetera virtual (Yape o Plin)");
     }
