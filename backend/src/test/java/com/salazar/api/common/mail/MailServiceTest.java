@@ -47,6 +47,18 @@ class MailServiceTest {
     }
 
     @Test
+    void bodyUsesTheBrandedLayoutWithAButtonAndNoOrderLine() {
+        String body = service().buildPasswordResetBody("María", "http://x/reset?token=a&b=1");
+
+        assertThat(body)
+                .contains("Cevichería Salazar")
+                .contains("Restablece tu contraseña")
+                .contains("<a href=\"http://x/reset?token=a&amp;b=1\"")
+                .contains("Crear una nueva contraseña")
+                .doesNotContain("Pedido ");
+    }
+
+    @Test
     void bodyEscapesHtmlInTheName() {
         String body = service().buildPasswordResetBody("<script>", "http://x/?token=a");
 

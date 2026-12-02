@@ -5,6 +5,8 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -102,7 +104,7 @@ public class MailService {
     String buildOrderStatusBody(OrderStatusMail mail) {
         String content = buildProgressLine(mail.steps(), mail.currentStep())
                 + (mail.detail() == null ? "" : buildDetail(mail.detail()));
-        return layout(mail.firstName(), mail.message(), mail.orderCode(), content);
+        return layout(mail.firstName(), mail.message(), "Pedido " + mail.orderCode(), content);
     }
 
     String buildOrderConfirmationBody(OrderConfirmationMail mail) {
@@ -119,7 +121,7 @@ public class MailService {
                 + "<p style=\"margin:20px 0 12px;font-size:14px;color:#455662;\">Guarda este correo como constancia de tu compra.</p>"
                 + info
                 + buildDetail(mail.detail());
-        return layout(mail.firstName(), "Hemos recibido tu pedido, esperando confirmación", mail.orderCode(), content);
+        return layout(mail.firstName(), "Hemos recibido tu pedido, esperando confirmación", "Pedido " + mail.orderCode(), content);
     }
 
     // Values reach this method already escaped (or built here), so it only lays them out
@@ -128,7 +130,7 @@ public class MailService {
                 .formatted(label, strong ? "700" : "400", valueHtml);
     }
 
-    private static String layout(String firstName, String title, String orderCode, String content) {
+    private static String layout(String firstName, String title, String subtitle, String content) {
         return """
                 <div style="background:#fbf8f3;padding:24px 12px;font-family:Nunito,Arial,sans-serif;color:#1f2a33;">
                 <table role="presentation" align="center" width="100%%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #d8e2e8;border-radius:16px;">
@@ -136,13 +138,13 @@ public class MailService {
                 <tr><td style="padding:24px 24px 8px;">
                 <p style="margin:0 0 4px;font-size:16px;color:#455662;">Hola %s,</p>
                 <p style="margin:0 0 4px;font-family:Fredoka,Arial,sans-serif;font-size:22px;line-height:28px;font-weight:600;">%s</p>
-                <p style="margin:0;font-size:14px;color:#5f707c;">Pedido %s</p>
+                %s
                 </td></tr>
                 <tr><td style="padding:16px 24px 24px;">%s</td></tr>
                 </table>
                 </div>
                 """
-                .formatted(escape(firstName), escape(title), escape(orderCode), content);
+                .formatted(escape(firstName), escape(title), subtitle == null ? "" : "<p style=\"margin:0;font-size:14px;color:#5f707c;\">" + escape(subtitle) + "</p>", content);
     }
 
     private static String buildDetail(OrderDetail detail) {
@@ -215,22 +217,26 @@ public class MailService {
 
     String buildPasswordResetBody(String firstName, String link) {
         String safeLink = escape(link);
-        int maxRequests = resetProperties.maxRequests();
-        return """
-                <p>Hola %s,</p>
-                <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en Cevichería Salazar.</p>
-                <p><a href="%s">Crear una nueva contraseña</a></p>
-                <p>Si el botón no funciona, copia y pega este enlace en tu navegador:<br>%s</p>
-                <p>Antes de usarlo, ten en cuenta:</p>
-                <ul>
-                  <li>El enlace vale %s desde que se envió este correo.</li>
-                  <li>Solo se puede usar una vez.</li>
-                  <li>Solo el enlace más reciente es válido: si pides otro, este deja de funcionar.</li>
-                  <li>Puedes pedir hasta %d enlaces por día; después deberás esperar a que pase ese tiempo.</li>
-                </ul>
-                <p>Si no pediste este cambio, ignora este correo: tu contraseña no cambiará.</p>
+        String rules = Stream.of(
+                        "El enlace vale " + describe(resetProperties.tokenTtl()) + " desde que se envió este correo.",
+                        "Solo se puede usar una vez.",
+                        "Solo el enlace más reciente es válido: si pides otro, este deja de funcionar.",
+                        "Puedes pedir hasta " + resetProperties.maxRequests() + " enlaces por día; después deberás esperar a que pase ese tiempo.")
+                .map(rule -> "<li style=\"margin:0 0 6px;\">" + escape(rule) + "</li>")
+                .collect(Collectors.joining());
+        String content = """
+                <p style="margin:0 0 20px;font-size:15px;line-height:22px;color:#455662;">Recibimos una solicitud para restablecer la contraseña de tu cuenta en Cevichería Salazar.</p>
+                <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px;"><tr><td align="center" bgcolor="#ffc89b" style="background:#ffc89b;border-radius:12px;"><a href="%s" style="display:inline-block;padding:14px 28px;font-family:Fredoka,Arial,sans-serif;font-size:16px;font-weight:600;color:#1f2a33;text-decoration:none;">Crear una nueva contraseña</a></td></tr></table>
+                <p style="margin:0 0 4px;font-size:13px;line-height:18px;color:#5f707c;">Si el botón no funciona, copia y pega este enlace en tu navegador:</p>
+                <p style="margin:0 0 20px;font-size:13px;line-height:18px;word-break:break-all;"><a href="%s" style="color:#1f6f93;">%s</a></p>
+                <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" border="0" style="background:#fbf8f3;border-radius:12px;"><tr><td style="padding:14px 16px;font-size:14px;line-height:20px;color:#1f2a33;">
+                <p style="margin:0 0 8px;font-weight:700;">Antes de usarlo, ten en cuenta:</p>
+                <ul style="margin:0;padding-left:20px;color:#455662;">%s</ul>
+                </td></tr></table>
+                <p style="margin:20px 0 0;font-size:14px;line-height:20px;color:#455662;">Si no pediste este cambio, ignora este correo: tu contraseña no cambiará.</p>
                 """
-                .formatted(escape(firstName), safeLink, safeLink, describe(resetProperties.tokenTtl()), maxRequests);
+                .formatted(safeLink, safeLink, safeLink, rules);
+        return layout(firstName, "Restablece tu contraseña", null, content);
     }
 
     // Escapes only markup characters so accented names stay readable (HtmlUtils would emit &iacute;)
