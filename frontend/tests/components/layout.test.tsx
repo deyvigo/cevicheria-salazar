@@ -29,6 +29,14 @@ function renderLayout(entry: string | { pathname: string; state: unknown }) {
 }
 
 describe('Layout', () => {
+  it('cierra la página con el pie de página, después del contenido', () => {
+    renderLayout('/');
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer).toHaveTextContent('Sobre nosotros');
+    expect(screen.getByRole('button', { name: 'cerrar' }).compareDocumentPosition(footer)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('muestra el aviso "Cerraste sesión" al llegar tras cerrar sesión', () => {
     renderLayout({ pathname: '/', state: { loggedOut: true } });
 
