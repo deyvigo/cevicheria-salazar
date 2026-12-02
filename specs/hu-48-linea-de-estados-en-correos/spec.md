@@ -1,7 +1,7 @@
 # Spec: HU-48 — Línea de estados en los correos del pedido
 
 **Épica**: [E5. Perfil del cliente](../../docs/epicas.md#e5)
-**Estado**: En implementación
+**Estado**: Hecha
 
 ## Objetivo
 

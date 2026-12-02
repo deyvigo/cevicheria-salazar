@@ -8,4 +8,4 @@ Requiere `plan.md`. Cada tarea indica qué criterio(s) de `spec.md` cubre y cóm
 - [x] Añadir `OrderDetail`, mostrarlo en Entregado/Recogido y pasar el correo de confirmación ("Recibido") a la misma plantilla con la línea de pasos — cubre: correo de Recibido, detalle con delivery y descuento, avisos intermedios sin detalle — verificación: `MailServiceTest`, `OrderStatusNotificationServiceTest`, `OrderConfirmationServiceTest`, `CashOnDeliveryOrderIT`, `MercadoPagoWebhookControllerIT`
 - [x] Renombrar el primer hito de "Mis pedidos" a "Recibido" — cubre: etiqueta en "Mis pedidos" — verificación: `delivery-progress.test.tsx`
 - [x] Actualizar la spec de HU-26 y registrar HU-48 en `docs/historias.md` y `docs/epicas.md` — cubre: coherencia de la documentación — verificación: revisión
-- [ ] Ver el correo en un cliente real (Gmail y móvil) y en "Mis pedidos" en el navegador — cubre: todos los criterios visuales — verificación: manual
+- [x] Ver el correo en un cliente real (Gmail y móvil) y en "Mis pedidos" en el navegador — cubre: todos los criterios visuales — verificación: manual
