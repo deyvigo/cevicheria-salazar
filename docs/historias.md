@@ -35,6 +35,7 @@ Historias técnicas (HT): trabajo necesario para el proyecto que no entrega valo
 | HU-04 | Como cliente, quiero mantener mi sesión iniciada para no tener que ingresar mis datos cada vez que abro la app. | Media     |
 | HU-05 | Como cliente, quiero cerrar sesión para proteger mi cuenta si uso un dispositivo compartido.                    | Media     |
 | HU-06 | Como visitante, quiero registrarme o iniciar sesión con Google para hacerlo más rápido.                         | Baja      |
+| HU-49 | Como cliente, quiero que el correo de recuperación de contraseña tenga el mismo diseño que los demás correos de la cevichería, con un botón claro para crear mi nueva contraseña, para reconocerlo fácilmente y saber qué hacer. | Baja      |
 
 <a id="e2"></a>
 
