@@ -99,11 +99,11 @@ afterEach(() => {
 
 describe('OrderResultPage', () => {
   describe('contraentrega', () => {
-    it('muestra "Recibimos tu pedido" con ambos códigos, el monto y el vuelto, y vacía el carrito', async () => {
+    it('muestra "Hemos recibido tu pedido" con ambos códigos, el monto y el vuelto, y vacía el carrito', async () => {
       vi.mocked(checkoutApi.getOrder).mockResolvedValue(cashOrder);
       renderPage();
 
-      expect(await screen.findByText('Recibimos tu pedido')).toBeInTheDocument();
+      expect(await screen.findByText('Hemos recibido tu pedido')).toBeInTheDocument();
       expect(screen.getByText('SAL-001042')).toBeInTheDocument();
       expect(screen.getByText('4827')).toBeInTheDocument();
       expect(screen.getByText('Pagarás con S/ 100.00 en efectivo (vuelto S/ 31.50).')).toBeInTheDocument();
@@ -135,7 +135,7 @@ describe('OrderResultPage', () => {
       vi.useFakeTimers({ shouldAdvanceTime: true });
       vi.mocked(checkoutApi.getOrder).mockResolvedValue(cashOrder);
       renderPage();
-      await screen.findByText('Recibimos tu pedido');
+      await screen.findByText('Hemos recibido tu pedido');
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(ORDER_POLL_MS * 3);
@@ -149,7 +149,7 @@ describe('OrderResultPage', () => {
     vi.mocked(checkoutApi.getOrder).mockResolvedValue(paid);
     renderPage();
 
-    expect(await screen.findByText('Recibimos tu pago')).toBeInTheDocument();
+    expect(await screen.findByText('Hemos recibido tu pago')).toBeInTheDocument();
     expect(screen.getByText('SAL-001042')).toBeInTheDocument();
     expect(screen.getByText('4827')).toBeInTheDocument();
     expect(checkoutApi.getOrder).toHaveBeenCalledWith(42);
@@ -164,10 +164,10 @@ describe('OrderResultPage', () => {
       vi.mocked(checkoutApi.getOrder).mockResolvedValue(paid);
       renderPage();
 
-      expect(await screen.findByText('Recibimos tu pago')).toBeInTheDocument();
+      expect(await screen.findByText('Hemos recibido tu pago')).toBeInTheDocument();
       expect(screen.getByText('María Quispe')).toBeInTheDocument();
       expect(screen.getByText('Pagado')).toBeInTheDocument();
-      expect(screen.getByText('Pendiente')).toBeInTheDocument();
+      expect(screen.getByText('Recibido')).toBeInTheDocument();
       expect(screen.getByText('Entrega a domicilio')).toBeInTheDocument();
       expect(screen.getByText('Casa: Av. Arequipa 123, Lince')).toBeInTheDocument();
       expect(screen.getByText('Referencia: Puerta verde')).toBeInTheDocument();
@@ -206,7 +206,7 @@ describe('OrderResultPage', () => {
       });
       renderPage();
 
-      expect(await screen.findByText('Recibimos tu pago')).toBeInTheDocument();
+      expect(await screen.findByText('Hemos recibido tu pago')).toBeInTheDocument();
       expect(screen.getByText('Recojo en tienda')).toBeInTheDocument();
       expect(screen.getByText('Recojo en tienda, sin costo')).toBeInTheDocument();
       expect(screen.queryByText('Entrega a domicilio')).not.toBeInTheDocument();
@@ -250,7 +250,7 @@ describe('OrderResultPage', () => {
       await vi.advanceTimersByTimeAsync(ORDER_POLL_MS + 100);
     });
 
-    expect(await screen.findByText('Recibimos tu pago')).toBeInTheDocument();
+    expect(await screen.findByText('Hemos recibido tu pago')).toBeInTheDocument();
     expect(checkoutApi.getOrder).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(useCartStore.getState().items).toEqual([]));
   });
@@ -311,6 +311,6 @@ describe('OrderResultPage', () => {
     const retry = await screen.findByRole('button', { name: 'Reintentar' });
     retry.click();
 
-    expect(await screen.findByText('Recibimos tu pago')).toBeInTheDocument();
+    expect(await screen.findByText('Hemos recibido tu pago')).toBeInTheDocument();
   });
 });

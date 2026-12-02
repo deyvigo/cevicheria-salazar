@@ -8,7 +8,7 @@ function reached() {
 
 describe('DeliveryProgress', () => {
   it.each([
-    ['PENDIENTE', 'Pendiente', 1],
+    ['PENDIENTE', 'Recibido', 1],
     ['CONFIRMADO', 'Confirmado', 2],
     ['EN_PREPARACION', 'Preparando', 3],
     ['LISTO_PARA_ENVIO', 'Preparando', 3],
@@ -37,7 +37,7 @@ describe('DeliveryProgress', () => {
       render(<DeliveryProgress status="EN_CAMINO" type="ENTREGA" size="lg" />);
 
       const steps = within(screen.getByRole('list', { name: 'Progreso del pedido' })).getAllByRole('listitem');
-      expect(steps.map((step) => step.textContent)).toEqual(['Pendiente', 'Confirmado', 'Preparando', 'En camino', 'Entregado']);
+      expect(steps.map((step) => step.textContent)).toEqual(['Recibido', 'Confirmado', 'Preparando', 'En camino', 'Entregado']);
       expect(steps[3]).toHaveAttribute('aria-current', 'step');
       expect(steps.filter((step) => step.hasAttribute('aria-current'))).toHaveLength(1);
       expect(reached()).toBe(4);
@@ -47,7 +47,7 @@ describe('DeliveryProgress', () => {
       render(<DeliveryProgress status="LISTO_PARA_RECOGER" type="RECOJO" size="lg" />);
 
       const steps = within(screen.getByRole('list')).getAllByRole('listitem');
-      expect(steps.map((step) => step.textContent)).toEqual(['Pendiente', 'Confirmado', 'Preparando', 'Listo para recoger', 'Recogido']);
+      expect(steps.map((step) => step.textContent)).toEqual(['Recibido', 'Confirmado', 'Preparando', 'Listo para recoger', 'Recogido']);
       expect(reached()).toBe(4);
     });
 

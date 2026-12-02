@@ -11,6 +11,7 @@ import com.salazar.api.auth.User;
 import com.salazar.api.auth.UserRepository;
 import com.salazar.api.auth.UserRole;
 import com.salazar.api.common.mail.MailService;
+import com.salazar.api.common.mail.OrderDetail;
 import com.salazar.api.common.mail.OrderStatusMail;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -26,7 +27,8 @@ class OrderStatusNotificationServiceTest {
     private void order(DeliveryType type) {
         Order order = new Order(
                 1L, "SAL-001042", "4827", PaymentMethod.CONTRAENTREGA, type, new BigDecimal("60.00"), BigDecimal.ZERO.setScale(2), null);
-        when(orders.findById(10L)).thenReturn(Optional.of(order));
+        order.addItem(5L, "Ceviche", new BigDecimal("30.00"), 2);
+        when(orders.findByIdWithItems(10L)).thenReturn(Optional.of(order));
         when(users.findById(1L)).thenReturn(Optional.of(new User("ana@correo.com", "hash", "Ana", "Pérez", "999888777", UserRole.CLIENTE)));
     }
 
@@ -49,12 +51,52 @@ class OrderStatusNotificationServiceTest {
     }
 
     @Test
+    void theProgressLineFollowsTheDeliveryTypeAndAdvancesWithTheStatus() {
+        order(DeliveryType.RECOJO);
+        service.notifyStatus(10L, DeliveryStatus.LISTO_PARA_RECOGER);
+        OrderStatusMail pickup = sent();
+        assertThat(pickup.steps()).extracting(OrderStatusMail.Step::label).containsExactly("Recibido", "Confirmado", "Preparando", "Listo para recoger", "Recogido");
+        assertThat(pickup.steps()).extracting(OrderStatusMail.Step::icon).containsExactly("received", "confirmed", "preparing", "pickup", "done");
+        assertThat(pickup.currentStep()).isEqualTo(3);
+
+        assertThat(OrderMailSupport.steps(DeliveryType.ENTREGA))
+                .extracting(OrderStatusMail.Step::label)
+                .containsExactly("Recibido", "Confirmado", "Preparando", "En camino", "Entregado");
+        assertThat(OrderMailSupport.stepIndex(DeliveryStatus.CONFIRMADO)).isEqualTo(1);
+        assertThat(OrderMailSupport.stepIndex(DeliveryStatus.ENTREGADO)).isEqualTo(4);
+    }
+
+    @Test
     void theFinalMessageSaysCollectedForPickupAndDeliveredForDelivery() {
         order(DeliveryType.RECOJO);
         service.notifyStatus(10L, DeliveryStatus.ENTREGADO);
         assertThat(sent().message()).isEqualTo("Pedido recogido, ¡buen provecho!");
         assertThat(OrderStatusNotificationService.message(DeliveryStatus.ENTREGADO, DeliveryType.ENTREGA))
                 .isEqualTo("Pedido entregado, ¡buen provecho!");
+    }
+
+    @Test
+    void theFinalMilestoneListsTheDishesAndAmounts() {
+        order(DeliveryType.ENTREGA);
+
+        service.notifyStatus(10L, DeliveryStatus.ENTREGADO);
+
+        OrderDetail detail = sent().detail();
+        assertThat(detail.items()).extracting(OrderDetail.Line::name).containsExactly("Ceviche");
+        assertThat(detail.items().get(0).lineTotal()).isEqualTo("S/ 60.00");
+        assertThat(detail.subtotal()).isEqualTo("S/ 60.00");
+        assertThat(detail.discount()).isNull();
+        assertThat(detail.delivery()).isEqualTo("S/ 0.00");
+        assertThat(detail.total()).isEqualTo("S/ 60.00");
+    }
+
+    @Test
+    void theOtherMilestonesDoNotListTheDishes() {
+        order(DeliveryType.RECOJO);
+
+        service.notifyStatus(10L, DeliveryStatus.EN_PREPARACION);
+
+        assertThat(sent().detail()).isNull();
     }
 
     @Test
@@ -72,7 +114,7 @@ class OrderStatusNotificationServiceTest {
 
     @Test
     void aMissingOrderIsIgnored() {
-        when(orders.findById(10L)).thenReturn(Optional.empty());
+        when(orders.findByIdWithItems(10L)).thenReturn(Optional.empty());
 
         service.notifyStatus(10L, DeliveryStatus.CONFIRMADO);
 

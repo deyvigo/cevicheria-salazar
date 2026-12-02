@@ -94,6 +94,7 @@ El carrito no requiere cuenta. El inicio de sesión se exige recién al realizar
 | HU-26 | Como cliente, quiero ver el estado de mi pedido actual (recibido, en preparación, en camino, entregado) para saber cuándo llegará. | Alta      |
 | HU-27 | Como cliente, quiero repetir un pedido anterior para ahorrar tiempo.                                                               | Baja      |
 | HU-40 | Como cliente, quiero entrar a Mis pedidos desde el menú de mi nombre y abrir un pedido con un clic para ver su detalle completo (platos, entrega, pago y estado) sin salir de mi perfil. | Media     |
+| HU-48 | Como cliente, quiero que cada correo sobre el estado de mi pedido me muestre una línea con los pasos que ya pasó y los que faltan, para saber en qué punto está sin abrir la web. | Media     |
 
 <a id="e6"></a>
 

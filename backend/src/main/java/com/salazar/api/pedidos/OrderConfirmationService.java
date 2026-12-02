@@ -5,11 +5,9 @@ import com.salazar.api.auth.UserRepository;
 import com.salazar.api.common.mail.MailService;
 import com.salazar.api.common.mail.OrderConfirmationMail;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,13 +45,6 @@ public class OrderConfirmationService {
 
     OrderConfirmationMail toMail(Order order, User user) {
         boolean pickup = order.getDeliveryType() == DeliveryType.RECOJO;
-        List<OrderConfirmationMail.Line> lines = order.getItems().stream()
-                .map(item -> new OrderConfirmationMail.Line(
-                        item.getProductName(),
-                        item.getQuantity(),
-                        price(item.getUnitPrice()),
-                        price(item.getLineTotal())))
-                .toList();
         return new OrderConfirmationMail(
                 user.getEmail(),
                 user.getFirstName(),
@@ -64,18 +55,13 @@ public class OrderConfirmationService {
                         : "Díselo al repartidor al recibir tu pedido.",
                 user.getFirstName() + " " + user.getLastName(),
                 order.getStatus() == OrderStatus.PAGADO ? "Pagado" : "Pago pendiente al recibir",
-                deliveryStatusLabel(order.getDeliveryStatus()),
                 receiving(order, pickup),
                 paymentSummary(order, pickup),
-                lines,
-                price(order.getSubtotal()),
-                order.getDiscount().signum() > 0
-                        ? "Descuento (" + order.getCouponCode() + "): - " + price(order.getDiscount())
-                        : null,
-                pickup ? "Recojo en tienda, sin costo" : price(order.getDeliveryPrice()),
-                price(order.getTotal()),
+                OrderMailSupport.detail(order),
                 DATE_TIME.format(order.getCreatedAt()),
-                order.getPaidAt() == null ? PAYMENT_PENDING : DATE_TIME.format(order.getPaidAt()));
+                order.getPaidAt() == null ? PAYMENT_PENDING : DATE_TIME.format(order.getPaidAt()),
+                OrderMailSupport.steps(order.getDeliveryType()),
+                OrderMailSupport.stepIndex(DeliveryStatus.PENDIENTE));
     }
 
     private String receiving(Order order, boolean pickup) {
@@ -103,21 +89,7 @@ public class OrderConfirmationService {
         return "Contraentrega: pagarás en efectivo " + when + " tu pedido";
     }
 
-    static String deliveryStatusLabel(DeliveryStatus status) {
-        return switch (status) {
-            case PENDIENTE -> "Pendiente de confirmación";
-            case CONFIRMADO -> "Confirmado";
-            case EN_PREPARACION, LISTO_PARA_ENVIO -> "En preparación";
-            case LISTO_PARA_RECOGER -> "Listo para recoger";
-            case EN_CAMINO -> "En camino";
-            case ENTREGADO -> "Entregado";
-            case RECHAZADO -> "Rechazado";
-            case CANCELADO -> "Cancelado";
-            case FALLIDO -> "No entregado";
-        };
-    }
-
     private String price(BigDecimal value) {
-        return "S/ " + value.setScale(2, RoundingMode.HALF_UP).toPlainString();
+        return OrderMailSupport.price(value);
     }
 }

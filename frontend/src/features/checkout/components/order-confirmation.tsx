@@ -8,7 +8,7 @@ const linkClass =
   'text-button text-ink underline focus-visible:shadow-focus focus-visible:outline-none';
 
 export function OrderConfirmation({ order, email }: { order: Order; email: string | null }) {
-  const title = order.status === 'PAGADO' ? 'Recibimos tu pago' : 'Recibimos tu pedido';
+  const title = order.status === 'PAGADO' ? 'Hemos recibido tu pago' : 'Hemos recibido tu pedido';
 
   return (
     <div className="flex flex-col gap-6">

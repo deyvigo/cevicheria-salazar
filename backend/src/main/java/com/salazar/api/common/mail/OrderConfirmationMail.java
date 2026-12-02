@@ -11,15 +11,10 @@ public record OrderConfirmationMail(
         String deliveryCodeHint,
         String customerName,
         String paymentStatus,
-        String deliveryStatus,
         String receiving,
         String paymentSummary,
-        List<Line> items,
-        String subtotal,
-        String discount,
-        String delivery,
-        String total,
+        OrderDetail detail,
         String purchasedAt,
-        String paidAt) {
-    public record Line(String name, int quantity, String unitPrice, String lineTotal) {}
-}
+        String paidAt,
+        List<OrderStatusMail.Step> steps,
+        int currentStep) {}

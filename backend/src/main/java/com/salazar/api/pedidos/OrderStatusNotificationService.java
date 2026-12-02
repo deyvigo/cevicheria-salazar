@@ -19,7 +19,7 @@ public class OrderStatusNotificationService {
 
     public void notifyStatus(Long orderId, DeliveryStatus status) {
         try {
-            Order order = orderRepository.findById(orderId).orElse(null);
+            Order order = orderRepository.findByIdWithItems(orderId).orElse(null);
             if (order == null || !status.notifiesCustomer(order.getDeliveryType())) {
                 return;
             }
@@ -28,7 +28,10 @@ public class OrderStatusNotificationService {
                 return;
             }
             mailService.sendOrderStatusEmail(
-                    new OrderStatusMail(user.getEmail(), user.getFirstName(), order.getCode(), message(status, order.getDeliveryType())));
+                    new OrderStatusMail(user.getEmail(), user.getFirstName(), order.getCode(), message(status, order.getDeliveryType()),
+                    OrderMailSupport.steps(order.getDeliveryType()),
+                    OrderMailSupport.stepIndex(status),
+                    status == DeliveryStatus.ENTREGADO ? OrderMailSupport.detail(order) : null));
         } catch (RuntimeException e) {
             log.error("No se pudo preparar el aviso de estado del pedido {}", orderId, e);
         }
@@ -37,8 +40,8 @@ public class OrderStatusNotificationService {
     static String message(DeliveryStatus status, DeliveryType type) {
         boolean pickup = type == DeliveryType.RECOJO;
         return switch (status) {
-            case PENDIENTE -> "Recibimos tu pedido, esperando confirmación";
-            case CONFIRMADO -> "El restaurante aceptó tu pedido";
+            case PENDIENTE -> "Hemos recibido tu pedido, esperando confirmación";
+            case CONFIRMADO -> "Hemos aceptado tu pedido";
             case EN_PREPARACION, LISTO_PARA_ENVIO -> "Estamos preparando tu pedido";
             case LISTO_PARA_RECOGER -> "Tu pedido está listo, puedes pasar a recogerlo";
             case EN_CAMINO -> "Tu pedido va en camino";

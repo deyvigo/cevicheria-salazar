@@ -25,7 +25,7 @@ Que un Cliente con sesión iniciada, al terminar su compra (pago en línea aprob
 
 Ruta existente `/checkout/resultado?pedido={id}`, con el indicador de pasos en **¡Listo!**. Cuando el pedido está confirmado (`PAGADO` o `PENDIENTE_COBRO`) deja de ser una pantalla mínima y muestra, en este orden:
 
-1. **Encabezado**: "Recibimos tu pago" (en línea) o "Recibimos tu pedido" (contraentrega), con el **código de pedido** destacado y la indicación de que enviamos el detalle a su correo (`Enviamos la confirmación a ana@correo.com`).
+1. **Encabezado**: "Hemos recibido tu pago" (en línea) o "Hemos recibido tu pedido" (contraentrega), con el **código de pedido** destacado y la indicación de que enviamos el detalle a su correo (`Enviamos la confirmación a ana@correo.com`).
 2. **Códigos**: el código de pedido y el código de entrega con su indicación, como hoy.
 3. **Datos del pedido**: **Nombre** del cliente (nombre y apellido de la cuenta), **estado del pago** ("Pagado" en línea; "Pago pendiente al recibir" en contraentrega) y **estado de la entrega** ("En preparación").
 4. **Cómo lo recibirás**: **Entrega a domicilio** con la etiqueta, la dirección y la referencia de la dirección elegida, o **Recojo en tienda**.
@@ -38,7 +38,7 @@ Los estados que no son de confirmación (confirmando el pago, pago en proceso, p
 
 ## Correo de confirmación
 
-Se envía al correo de la cuenta del cliente cuando el pedido pasa a confirmado. Asunto: `Confirmación de tu pedido SAL-001042 - Salazar`. Contiene los mismos datos que la pantalla (código de pedido, código de entrega con su indicación, nombre del cliente, estados de pago y entrega, cómo lo recibirá, cómo paga, platos, importes y las fechas de compra y de pago), en español tuteando al cliente, sin emojis.
+Se envía al correo de la cuenta del cliente cuando el pedido pasa a confirmado. Asunto: `Confirmación de tu pedido SAL-001042 - Cevichería Salazar`. Contiene los mismos datos que la pantalla (código de pedido, código de entrega con su indicación, nombre del cliente, estados de pago y entrega, cómo lo recibirá, cómo paga, platos, importes y las fechas de compra y de pago), en español tuteando al cliente, sin emojis.
 
 - Un pedido en línea solo genera correo cuando el pago está **aprobado**; el pedido pendiente de pago, rechazado o cancelado no envía nada.
 - El envío no bloquea ni hace fallar la creación del pedido ni el procesamiento del aviso de pago: si el SMTP falla o no está configurado, el pedido queda igualmente confirmado, la pantalla se muestra igual y el fallo solo se registra.
@@ -48,8 +48,8 @@ Se envía al correo de la cuenta del cliente cuando el pedido pasa a confirmado.
 
 ### Confirmación en pantalla
 
-- **Dado** un pedido con pago en línea aprobado, **cuando** llego a la pantalla de resultado, **entonces** veo "Recibimos tu pago" con el código de pedido, el código de entrega, cómo lo recibiré, cómo pagué, el detalle de platos con importes, la fecha de compra y la fecha de pago.
-- **Dado** un pedido contraentrega creado, **cuando** llego a la pantalla de resultado, **entonces** veo "Recibimos tu pedido" con el mismo contenido y el medio de cobro con el que pagaré (y "Pagarás con S/ 100.00 (vuelto S/ 15.00)" con Efectivo y monto).
+- **Dado** un pedido con pago en línea aprobado, **cuando** llego a la pantalla de resultado, **entonces** veo "Hemos recibido tu pago" con el código de pedido, el código de entrega, cómo lo recibiré, cómo pagué, el detalle de platos con importes, la fecha de compra y la fecha de pago.
+- **Dado** un pedido contraentrega creado, **cuando** llego a la pantalla de resultado, **entonces** veo "Hemos recibido tu pedido" con el mismo contenido y el medio de cobro con el que pagaré (y "Pagarás con S/ 100.00 (vuelto S/ 15.00)" con Efectivo y monto).
 - **Dado** un pedido con **Entrega a domicilio**, **cuando** veo la confirmación, **entonces** aparece la dirección (etiqueta, texto y referencia) tal como se guardó al comprar y el delivery cobrado.
 - **Dado** un pedido con **Recojo en tienda**, **cuando** veo la confirmación, **entonces** no aparece dirección, dice "Recojo en tienda" y el delivery figura como sin costo, y las indicaciones hablan de "al recoger".
 - **Dado** que el precio de un plato o su nombre cambió después de mi compra, **cuando** abro la confirmación, **entonces** veo los datos de cuando compré, no los actuales.
