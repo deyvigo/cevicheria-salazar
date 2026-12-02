@@ -21,8 +21,8 @@ Cliente con sesión (ve su pedido y puede cancelarlo mientras está pendiente) y
 
 | Estado | Aplica a | Mensaje al cliente |
 | --- | --- | --- |
-| `PENDIENTE` | ambos | "Recibimos tu pedido, esperando confirmación" |
-| `CONFIRMADO` | ambos | "El restaurante aceptó tu pedido" |
+| `PENDIENTE` | ambos | "Hemos recibido tu pedido, esperando confirmación" |
+| `CONFIRMADO` | ambos | "Hemos aceptado tu pedido" |
 | `EN_PREPARACION` | ambos | "Estamos preparando tu pedido" |
 | `LISTO_PARA_RECOGER` | recojo | "Tu pedido está listo, puedes pasar a recogerlo" |
 | `LISTO_PARA_ENVIO` | delivery | Interno; el cliente lo ve como "Estamos preparando tu pedido" |
@@ -47,7 +47,7 @@ Finales: `ENTREGADO`, `RECHAZADO`, `CANCELADO`, `FALLIDO`. `EN_CAMINO` no se can
 
 ### Estado inicial y aceptación
 
-- **Dado** que se compra un pedido (pago aprobado o contraentrega), **cuando** queda comprado, **entonces** su estado de entrega es `PENDIENTE` y el cliente ve "Recibimos tu pedido, esperando confirmación" (no queda una vista vacía).
+- **Dado** que se compra un pedido (pago aprobado o contraentrega), **cuando** queda comprado, **entonces** su estado de entrega es `PENDIENTE` y el cliente ve "Hemos recibido tu pedido, esperando confirmación" (no queda una vista vacía).
 - **Dado** un pedido `PENDIENTE`, **cuando** el administrador pulsa "Aceptar", **entonces** pasa a `CONFIRMADO`; con "Rechazar" y un motivo obligatorio pasa a `RECHAZADO`.
 
 ### Avance (administrador)
@@ -72,13 +72,13 @@ Finales: `ENTREGADO`, `RECHAZADO`, `CANCELADO`, `FALLIDO`. `EN_CAMINO` no se can
 
 ### Cliente
 
-- **Dado** un pedido en curso, **cuando** el cliente abre "Mis pedidos", **entonces** ve una barra con los hitos Pendiente, Confirmado, Preparando, Listo para recoger (Recojo) o En camino (Entrega) y Entregado (Recibido en Recojo se muestra como "Recogido"), y el mensaje del estado actual.
+- **Dado** un pedido en curso, **cuando** el cliente abre "Mis pedidos", **entonces** ve una barra con los hitos Recibido, Confirmado, Preparando, Listo para recoger (Recojo) o En camino (Entrega) y Entregado (en Recojo se muestra como "Recogido"), y el mensaje del estado actual.
 - **Dado** un pedido `RECHAZADO`, `CANCELADO` o `FALLIDO`, **cuando** el cliente lo mira, **entonces** ve el mensaje, el motivo si lo hay y, si está pendiente de reembolso, "Te devolveremos el pago".
 - **Dado** un pedido `PENDIENTE`, **cuando** el cliente pulsa "Cancelar pedido" y confirma, **entonces** pasa a `CANCELADO` con motivo "Cancelado por el cliente"; en cualquier otro estado el servidor responde 409 y el botón no se muestra. Un cliente no puede cancelar pedidos ajenos.
 
 ### Notificaciones por correo
 
-- **Dado** los estados `PENDIENTE` (el correo de compra existente, que ahora dice "Recibimos tu pedido, esperando confirmación"), `CONFIRMADO`, `EN_PREPARACION`, `LISTO_PARA_RECOGER` o `EN_CAMINO`, y `ENTREGADO`, **cuando** el pedido llega a ese estado, **entonces** el cliente recibe un correo con el mensaje de la tabla.
+- **Dado** los estados `PENDIENTE` (el correo de compra existente, que ahora dice "Hemos recibido tu pedido, esperando confirmación"), `CONFIRMADO`, `EN_PREPARACION`, `LISTO_PARA_RECOGER` o `EN_CAMINO`, y `ENTREGADO`, **cuando** el pedido llega a ese estado, **entonces** el cliente recibe un correo con el mensaje de la tabla.
 - **Dado** `LISTO_PARA_ENVIO`, `RECHAZADO`, `CANCELADO` o `FALLIDO`, **cuando** se alcanzan, **entonces** no se envía correo (se ven en "Mis pedidos").
 - **Dado** que el correo falla, **cuando** el servidor lo intenta, **entonces** la transición no se revierte; el error solo se registra.
 
@@ -104,7 +104,7 @@ Finales: `ENTREGADO`, `RECHAZADO`, `CANCELADO`, `FALLIDO`. `EN_CAMINO` no se can
 ## Decisiones de clarificación
 
 - **Aceptación manual**: el pedido comprado entra como `PENDIENTE` y el administrador decide.
-- **Notificar solo hitos**: Pendiente (correo de compra) → Confirmado → Preparando → Listo para recoger / En camino → Entregado. Los negativos y `LISTO_PARA_ENVIO` no envían correo.
+- **Notificar solo hitos**: Recibido (correo de compra) → Confirmado → Preparando → Listo para recoger / En camino → Entregado. Los negativos y `LISTO_PARA_ENVIO` no envían correo.
 - **Reembolso manual + stock repuesto** para `RECHAZADO`/`CANCELADO` de pagos en línea.
 - **Código de entrega**: confirmar la entrega exige el código que ya se genera al comprar (HU-19); sirve para comprobar que quien recibe es la persona correcta.
 - **Cancelar**: el cliente solo en `PENDIENTE`; el administrador antes de que el pedido salga (no desde `EN_CAMINO`).
