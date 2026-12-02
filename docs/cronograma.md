@@ -153,7 +153,7 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 
 **Objetivo del sprint:** que el Cliente reciba la confirmación de su pedido, con su número y un correo de confirmación, como paso final del checkout, y que el Administrador vea los pedidos en el panel, con actualización en tiempo real, y cambie su etapa de entrega. El resto del backlog del sprint se define en su Sprint Planning.
 
-El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47); la revisión y la retrospectiva pasan al 04/12.
+El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47) y mejorar los correos de estado del pedido (HU-48); la revisión y la retrospectiva pasan al 04/12.
 
 ### Elementos del backlog incluidos
 
@@ -172,6 +172,7 @@ El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las
 | HU-45 | Imagen principal (hero) de la página de inicio, con carrusel de fotos              | Usuario | Media     | 3      | ✓     |
 | HU-46 | Platos más vendidos en la página de inicio (bento con relleno)                    | Usuario | Media     | 3      | ✓     |
 | HU-47 | Optimizar las fotos de los platos al subirlas (WebP, hasta 1200 px de ancho)       | Usuario | Media     | 4      | ✓     |
+| HU-48 | Mostrar en los correos del pedido una línea de pasos con íconos y el detalle del pedido (Recibido y Entregado/Recogido) | Usuario | Media     | 4      | ✓     |
 
 ### Eventos Scrum
 
