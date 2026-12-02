@@ -87,4 +87,5 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=backend-image
-          cache-to: type=gha,mode=max,scope=backend-image
+          # Pull request tokens can be read-only (forks, Dependabot), so only pushes write the cache
+          cache-to: ${{ env.PUBLISH == 'true' && 'type=gha,mode=max,scope=backend-image' || '' }}
