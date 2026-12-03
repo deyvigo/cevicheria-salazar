@@ -5,18 +5,17 @@ import { Notification } from '@/components/notification';
 import { SearchBox } from '@/components/search-box';
 import { useAuth } from '@/context/auth-context';
 import { CartLink } from '@/features/carrito/components/cart-link';
-import { useLogout } from '@/features/auth/use-auth-mutations';
+import { useSignOut } from '@/features/auth/use-sign-out';
 import { NOTICE_POSITION } from '@/components/notice-position';
 
 export function Header() {
   const { user, isLoading } = useAuth();
-  const logoutMutation = useLogout();
+  const { signOut, failed: logoutError, dismissFailure } = useSignOut();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const searchTerm = searchParams.get('q') ?? '';
   const [menuOpen, setMenuOpen] = useState(false);
-  const [logoutError, setLogoutError] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -39,21 +38,13 @@ export function Header() {
     };
   }, [menuOpen]);
 
-  async function handleLogout() {
+  function handleLogout() {
     setMenuOpen(false);
-    try {
-      await logoutMutation.mutateAsync();
-    } catch {
-      // No server response: the session is still alive, so don't show the user as logged out
-      setLogoutError(true);
-      return;
-    }
-    setLogoutError(false);
-    navigate('/', { state: { loggedOut: true } });
+    void signOut();
   }
 
   return (
-    <header className="print:hidden grid grid-cols-[1fr_minmax(0,32rem)_1fr] items-center gap-6 border-b border-border bg-surface px-6 py-3">
+    <header className="print:hidden grid grid-cols-[auto_1fr] items-center gap-3 border-b border-border bg-surface px-4 py-3 md:grid-cols-[1fr_minmax(0,32rem)_1fr] md:gap-6 md:px-6">
       <div className="flex items-center gap-4 justify-self-start">
         <Link
           to="/"
@@ -63,7 +54,7 @@ export function Header() {
         </Link>
         <Link
           to="/menu"
-          className="inline-flex min-h-12 items-center rounded-md px-4 text-button text-ink hover:bg-surface-celeste focus-visible:shadow-focus focus-visible:outline-none"
+          className="hidden min-h-12 items-center rounded-md px-4 text-button text-ink hover:bg-surface-celeste focus-visible:shadow-focus focus-visible:outline-none md:inline-flex"
         >
           Carta
         </Link>
@@ -72,7 +63,7 @@ export function Header() {
       {/* Keyed by the term so the field follows the URL (back button, cleared search) */}
       <SearchBox key={searchTerm} initialValue={searchTerm} />
 
-      <div className="flex items-center gap-3 justify-self-end">
+      <div className="hidden items-center gap-3 justify-self-end md:flex">
         <CartLink />
         {isLoading ? null : user ? (
           <div ref={containerRef} className="relative">
@@ -146,7 +137,7 @@ export function Header() {
             variant="error"
             title="No pudimos cerrar tu sesión"
             message="Intenta de nuevo."
-            onClose={() => setLogoutError(false)}
+            onClose={dismissFailure}
           />
         </div>
       ) : null}

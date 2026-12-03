@@ -56,7 +56,7 @@ function renderAt(path: string) {
               },
             ],
           },
-          { path: '/', element: <p>Inicio</p> },
+          { path: '/', element: <p>Pagina de inicio</p> },
         ],
       },
       { path: '/iniciar-sesion', element: <p>Login</p> },
@@ -207,7 +207,7 @@ describe('Perfil', () => {
     await user.click(await screen.findByRole('button', { name: /María/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
 
-    await screen.findByText('Inicio');
+    await screen.findByText('Pagina de inicio');
     expect(router.state.location.pathname).toBe('/');
   });
 });
