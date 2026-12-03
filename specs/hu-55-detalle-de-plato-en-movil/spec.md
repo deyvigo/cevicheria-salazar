@@ -1,7 +1,7 @@
 # Spec: HU-55 — El detalle de plato en móvil
 
 **Épica**: [E2. Catálogo de productos](../../docs/epicas.md#e2)
-**Estado**: En implementación
+**Estado**: Hecha
 
 ## Objetivo
 

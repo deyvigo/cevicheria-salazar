@@ -179,7 +179,7 @@ El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las
 | HU-52 | Reclamos en el panel de administración: tabla con plazo de respuesta, detalle y respuesta por correo | Usuario | Alta      | 4      | ✓     |
 | HU-53 | Navegación y página de inicio en móvil: barra inferior, encabezado compacto, escala tipográfica móvil y favoritos en carrusel | Usuario | Alta      | 4      | ✓     |
 | HU-54 | La carta en móvil: categorías en chips, orden compacto y platos en dos columnas | Usuario | Alta      | 4      | ✓     |
-| HU-55 | El detalle de plato en móvil: una columna con foto, datos y compra, y reseñas sin desbordes | Usuario | Alta      | 4      |       |
+| HU-55 | El detalle de plato en móvil: una columna con foto, datos y compra, y reseñas sin desbordes | Usuario | Alta      | 4      | ✓     |
 
 ### Eventos Scrum
 
