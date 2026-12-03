@@ -87,4 +87,5 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=backend-image
-          cache-to: type=gha,mode=max,scope=backend-image
+          # Pull requests only build to check the Dockerfile, so only pushes write the cache, and a cache failure never fails the build
+          cache-to: ${{ env.PUBLISH == 'true' && 'type=gha,mode=max,ignore-error=true,scope=backend-image' || '' }}
