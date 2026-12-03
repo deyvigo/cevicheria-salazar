@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ProductGrid } from '@/features/catalogo/components/product-grid';
 
 const PRODUCTS = [
@@ -39,5 +39,26 @@ describe('ProductGrid', () => {
     renderGrid({ products: [], isLoading: true });
 
     expect(screen.queryByText('No se encontraron productos.')).not.toBeInTheDocument();
+  });
+
+  it('usa tres columnas desde md y dos columnas al cargar', () => {
+    const { container, rerender } = renderGrid({ products: PRODUCTS });
+    expect(screen.getByRole('list')).toHaveClass('grid-cols-3');
+
+    rerender(<RouterProvider router={createMemoryRouter([{ path: '/', element: <ProductGrid products={[]} isLoading /> }])} />);
+    expect(container.querySelector('[aria-busy="true"]')).toHaveClass('grid-cols-2', 'md:grid-cols-3');
+  });
+
+  it('en móvil reparte los platos alternando entre dos columnas, para leerlos de izquierda a derecha', () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const products = [1, 2, 3, 4, 5].map((id) => ({ ...PRODUCTS[0], id, name: `Plato ${id}` }));
+
+    renderGrid({ products });
+
+    const [left, right] = screen.getAllByRole('list');
+    expect(within(left).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Plato 1', 'Plato 3', 'Plato 5']);
+    expect(within(right).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Plato 2', 'Plato 4']);
+    // @ts-expect-error restoring the jsdom default, which has no matchMedia
+    delete window.matchMedia;
   });
 });
