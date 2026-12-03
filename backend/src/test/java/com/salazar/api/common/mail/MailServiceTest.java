@@ -193,6 +193,109 @@ class MailServiceTest {
         assertThat(out.toString(StandardCharsets.UTF_8)).contains("Content-ID: <received-done>", "Content-ID: <delivery-current>");
     }
 
+    private static ComplaintMail complaint(String detail, String guardian, String claimedAmount) {
+        return new ComplaintMail(
+                "maria@correo.com",
+                "María",
+                "HR-2026-000123",
+                "7 nov 2026, 14:30",
+                "Reclamo",
+                "Cevichería Salazar",
+                "Salazar SAC",
+                "20123456789",
+                "Av. Ejemplo 123, Lima",
+                "María Quispe",
+                "DNI 12345678",
+                "987654321",
+                "maria@correo.com",
+                guardian,
+                "SAL-001042",
+                "Ceviche clásico",
+                claimedAmount,
+                detail,
+                "Que me devuelvan el dinero.");
+    }
+
+    @Test
+    void complaintCopyShowsTheSheetAndTheResponseDeadline() {
+        String body = service().buildComplaintBody(complaint("Llegó frío.\nY tarde.", null, "S/ 32.50"), false);
+
+        assertThat(body)
+                .contains("Cevichería Salazar", "Hemos registrado tu reclamo", "Hoja HR-2026-000123")
+                .contains("Salazar SAC", "20123456789", "Av. Ejemplo 123, Lima")
+                .contains("María Quispe", "DNI 12345678", "987654321", "SAL-001042", "Ceviche clásico", "S/ 32.50")
+                .contains("Llegó frío.<br>Y tarde.", "Que me devuelvan el dinero.")
+                .contains("Te responderemos por este correo", "15 días hábiles")
+                .doesNotContain("Padre, madre o tutor");
+    }
+
+    @Test
+    void complaintNoticeTellsTheBusinessToAnswerTheConsumer() {
+        String body = service().buildComplaintBody(complaint("Llegó frío.", "Rosa Quispe (documento 87654321)", null), true);
+
+        assertThat(body)
+                .contains("Nuevo reclamo recibido", "Responde al consumidor", "15 días hábiles")
+                .contains("Padre, madre o tutor", "Rosa Quispe (documento 87654321)")
+                .doesNotContain("Monto reclamado");
+    }
+
+    @Test
+    void complaintNoticeAgreesInGenderWithTheType() {
+        ComplaintMail queja = new ComplaintMail(
+                "a@b.c", "Ana", "HR-2026-000001", "7 nov 2026, 14:30", "Queja", "Cevichería Salazar", "", "", "", "Ana Pérez",
+                "DNI 12345678", "987654321", "a@b.c", null, null, "Atención", null, "Demora", "Disculpas");
+
+        assertThat(service().buildComplaintBody(queja, true)).contains("Nueva queja recibida");
+    }
+
+    @Test
+    void complaintBodyEscapesEverythingTheConsumerWrote() {
+        String body = service().buildComplaintBody(complaint("<script>alert(1)</script>", null, null), false);
+
+        assertThat(body).doesNotContain("<script>").contains("&lt;script&gt;");
+    }
+
+    @Test
+    void complaintBodySkipsTheProviderDataThatIsNotConfigured() {
+        ComplaintMail mail = new ComplaintMail(
+                "a@b.c", "Ana", "HR-2026-000001", "7 nov 2026, 14:30", "Queja", "Cevichería Salazar", "", "", "", "Ana Pérez",
+                "DNI 12345678", "987654321", "a@b.c", null, null, "Atención", null, "Demora", "Disculpas");
+
+        String body = service().buildComplaintBody(mail, false);
+
+        assertThat(body).contains("Proveedor", "Cevichería Salazar").doesNotContain("RUC").doesNotContain("Dirección");
+    }
+
+    @Test
+    void sendsTheComplaintCopyAndNoticeWithTheSheetCodeInTheSubject() throws Exception {
+        JavaMailSender sender = mock(JavaMailSender.class);
+        MimeMessage copy = new MimeMessage(Session.getInstance(new Properties()));
+        MimeMessage notice = new MimeMessage(Session.getInstance(new Properties()));
+        when(sender.createMimeMessage()).thenReturn(copy, notice);
+        when(provider.getIfAvailable()).thenReturn(sender);
+
+        service().sendComplaintCopyEmail(complaint("Llegó frío.", null, null));
+        service().sendComplaintNoticeEmail("negocio@cevicheria.pe", complaint("Llegó frío.", null, null));
+
+        assertThat(copy.getSubject()).isEqualTo("Tu Hoja de Reclamación HR-2026-000123 - Cevichería Salazar");
+        assertThat(copy.getAllRecipients()[0].toString()).isEqualTo("maria@correo.com");
+        assertThat(notice.getSubject()).isEqualTo("Nuevo reclamo HR-2026-000123 - Cevichería Salazar");
+        assertThat(notice.getAllRecipients()[0].toString()).isEqualTo("negocio@cevicheria.pe");
+    }
+
+    @Test
+    void complaintMailFailuresAndMissingSmtpDoNotThrow() {
+        when(provider.getIfAvailable()).thenReturn(null);
+        assertThatCode(() -> service().sendComplaintCopyEmail(complaint("x", null, null))).doesNotThrowAnyException();
+
+        JavaMailSender sender = mock(JavaMailSender.class);
+        when(sender.createMimeMessage()).thenReturn(new MimeMessage(Session.getInstance(new Properties())));
+        org.mockito.Mockito.doThrow(new MailSendException("smtp caído")).when(sender).send(any(MimeMessage.class));
+        when(provider.getIfAvailable()).thenReturn(sender);
+        assertThatCode(() -> service().sendComplaintNoticeEmail("negocio@cevicheria.pe", complaint("x", null, null)))
+                .doesNotThrowAnyException();
+    }
+
     @Test
     void confirmationBodyShowsEveryDetailOfTheOrder() {
         String body = service().buildOrderConfirmationBody(confirmation("María Quispe", "Puerta verde"));

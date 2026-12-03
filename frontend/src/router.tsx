@@ -27,6 +27,7 @@ import { HomePage } from '@/features/home/home-page';
 import { MyAddressesPage } from '@/features/perfil/my-addresses-page';
 import { MyOrdersPage } from '@/features/perfil/my-orders-page';
 import { OrderDetailPage } from '@/features/perfil/order-detail-page';
+import { ComplaintPage } from '@/features/reclamos/complaint-page';
 import { MyInformationPage } from '@/features/perfil/my-information-page';
 import { PROFILE_SECTIONS } from '@/features/perfil/profile-sections';
 import { ProfileGuard } from '@/features/perfil/profile-guard';
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
       { path: '/menu/:category', element: <CatalogPage /> },
       { path: '/products/:id', element: <ProductDetailPage /> },
       { path: '/cart', element: <CartPage /> },
+      { path: '/libro-de-reclamaciones', element: <ComplaintPage /> },
       {
         path: '/checkout/direcciones',
         element: (

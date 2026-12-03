@@ -8,11 +8,16 @@ export interface BusinessInfo {
   hours?: string;
 }
 
-// legalName, ruc, address, phone and hours are shown only once the business provides them
+// Empty or missing values are skipped: the footer shows only what the business has provided
+const fromEnv = (value: string | undefined) => value?.trim() || undefined;
+
 export const BUSINESS_INFO: BusinessInfo = {
   name: 'Cevichería Salazar',
   about:
     'Cevichería Salazar prepara ceviches, chicharrones y bebidas para disfrutar en casa. Haz tu pedido en línea y recíbelo en tu puerta o pasa a recogerlo a nuestro local.',
-  hours: 'Lunes a Viernes: 10:00 a 20:00 hs. Sábados y Domingos: 10:00 a 14:00 hs.',
-  phone: '(01) 8000-1234',
+  legalName: fromEnv(import.meta.env.VITE_BUSINESS_LEGAL_NAME),
+  ruc: fromEnv(import.meta.env.VITE_BUSINESS_RUC),
+  address: fromEnv(import.meta.env.VITE_BUSINESS_ADDRESS),
+  phone: fromEnv(import.meta.env.VITE_BUSINESS_PHONE),
+  hours: fromEnv(import.meta.env.VITE_BUSINESS_HOURS),
 };
