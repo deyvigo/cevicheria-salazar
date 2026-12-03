@@ -42,7 +42,7 @@ export function ReviewsSection({ productId, rating, reviewCount }: ReviewsSectio
   const canWrite = isCustomer && mine.data?.canReview === true && review === null;
 
   return (
-    <section aria-labelledby="reviews-heading" className="mt-12 flex flex-col gap-6">
+    <section aria-labelledby="reviews-heading" className="mt-10 flex flex-col gap-5 md:mt-12 md:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <h2 id="reviews-heading" className="font-display text-title-md text-ink">

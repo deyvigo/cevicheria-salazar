@@ -26,9 +26,9 @@ export function ProductGallery({
           thumbnails arriving later would grow the gallery and push the bottom-pinned add button down mid-transition */}
       <div className="h-[68px]">
         {images.length > 1 ? (
-          <ul className="flex gap-3" aria-label="Imágenes del plato">
+          <ul className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Imágenes del plato">
             {images.map((url, index) => (
-              <li key={`${url}-${index}`}>
+              <li key={`${url}-${index}`} className="flex-none">
                 <button
                   type="button"
                   aria-label={`Ver imagen ${index + 1}`}
