@@ -125,3 +125,29 @@
   --bw-1: 1px;
   --bw-2: 2px;
 }
+
+/* Compact type scale below md (768px); tokens.json holds the desktop values and the utilities pick these up unchanged */
+@media (max-width: 767.98px) {
+  :root {
+    --type-title-xl-size: 26px;
+    --type-title-xl-line-height: 32px;
+    --type-title-lg-size: 22px;
+    --type-title-lg-line-height: 28px;
+    --type-title-md-size: 19px;
+    --type-title-md-line-height: 24px;
+    --type-title-sm-size: 16px;
+    --type-title-sm-line-height: 22px;
+    --type-price-size: 16px;
+    --type-price-line-height: 22px;
+    --type-body-lg-size: 16px;
+    --type-body-lg-line-height: 24px;
+    --type-body-size: 14px;
+    --type-body-line-height: 20px;
+    --type-body-sm-size: 12px;
+    --type-body-sm-line-height: 16px;
+    --type-label-size: 13px;
+    --type-label-line-height: 18px;
+    --type-button-size: 14px;
+    --type-button-line-height: 20px;
+  }
+}
