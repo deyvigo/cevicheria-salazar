@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 public class MailService {
+    private static final String COMPLAINT_RESPONSE_DEADLINE = "15 días hábiles";
     private static final String RESET_SUBJECT = "Restablece tu contraseña - Cevichería Salazar";
 
     // Optional: without SMTP_HOST there is no JavaMailSender bean and the app must still boot
@@ -99,6 +100,81 @@ public class MailService {
         } catch (Exception ex) {
             log.error("No se pudo enviar el aviso de estado del pedido {}", mail.orderCode(), ex);
         }
+    }
+
+    // Called from an already asynchronous listener, so it doesn't need @Async; failures are only logged
+    public void sendComplaintCopyEmail(ComplaintMail mail) {
+        sendHtml(mail.to(), "Tu Hoja de Reclamación " + mail.code() + " - Cevichería Salazar", buildComplaintBody(mail, false), mail.code());
+    }
+
+    public void sendComplaintNoticeEmail(String to, ComplaintMail mail) {
+        sendHtml(to, "Nuevo " + mail.typeLabel().toLowerCase() + " " + mail.code() + " - Cevichería Salazar", buildComplaintBody(mail, true), mail.code());
+    }
+
+    private void sendHtml(String to, String subject, String body, String reference) {
+        try {
+            JavaMailSender sender = mailSender.getIfAvailable();
+            if (sender == null) {
+                throw new IllegalStateException("SMTP no configurado (SMTP_HOST vacío)");
+            }
+            MimeMessage message = sender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            if (!from.isBlank()) {
+                helper.setFrom(from);
+            }
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(body, true);
+            sender.send(message);
+        } catch (Exception ex) {
+            log.error("No se pudo enviar el correo de la hoja de reclamación {}", reference, ex);
+        }
+    }
+
+    String buildComplaintBody(ComplaintMail mail, boolean forBusiness) {
+        StringBuilder rows = new StringBuilder();
+        rows.append(infoRow("Proveedor", escape(mail.legalName().isBlank() ? mail.businessName() : mail.legalName()), true));
+        if (!mail.ruc().isBlank()) {
+            rows.append(infoRow("RUC", escape(mail.ruc()), false));
+        }
+        if (!mail.address().isBlank()) {
+            rows.append(infoRow("Dirección", escape(mail.address()), false));
+        }
+        rows.append(infoRow("Hoja", escape(mail.code()) + " (" + escape(mail.createdAt()) + ")", false))
+                .append(infoRow("Tipo", escape(mail.typeLabel()), false))
+                .append(infoRow("Consumidor", escape(mail.fullName()), false))
+                .append(infoRow("Documento", escape(mail.document()), false))
+                .append(infoRow("Teléfono", escape(mail.phone()), false))
+                .append(infoRow("Correo", escape(mail.email()), false));
+        if (mail.guardian() != null) {
+            rows.append(infoRow("Padre, madre o tutor", escape(mail.guardian()), false));
+        }
+        if (mail.orderCode() != null) {
+            rows.append(infoRow("Pedido", escape(mail.orderCode()), false));
+        }
+        rows.append(infoRow("Producto o servicio", escape(mail.goodDescription()), false));
+        if (mail.claimedAmount() != null) {
+            rows.append(infoRow("Monto reclamado", escape(mail.claimedAmount()), false));
+        }
+        String intro = forBusiness
+                ? "Responde al consumidor al correo que indicó, dentro de " + COMPLAINT_RESPONSE_DEADLINE + "."
+                : "Esta es la copia de tu Hoja de Reclamación. Te responderemos por este correo en un plazo máximo de "
+                        + COMPLAINT_RESPONSE_DEADLINE + ".";
+        String content = "<p style=\"margin:0 0 16px;font-size:14px;line-height:20px;color:#455662;\">" + escape(intro) + "</p>"
+                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:#fbf8f3;border-radius:12px;\"><tr><td style=\"padding:12px 16px;\">"
+                + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">" + rows + "</table></td></tr></table>"
+                + complaintText("Detalle", mail.detail())
+                + complaintText("Pedido del consumidor", mail.request());
+        String title = forBusiness
+                ? "Nuevo " + mail.typeLabel().toLowerCase() + " recibido"
+                : "Hemos registrado tu " + mail.typeLabel().toLowerCase();
+        return layout(forBusiness ? "equipo" : mail.firstName(), title, "Hoja " + mail.code(), content);
+    }
+
+    private static String complaintText(String heading, String text) {
+        return "<p style=\"margin:20px 0 6px;font-family:Fredoka,Arial,sans-serif;font-size:16px;font-weight:600;\">" + escape(heading) + "</p>"
+                + "<p style=\"margin:0;font-size:14px;line-height:20px;color:#1f2a33;\">"
+                + escape(text).replace("\r\n", "\n").replace("\n", "<br>") + "</p>";
     }
 
     String buildOrderStatusBody(OrderStatusMail mail) {
