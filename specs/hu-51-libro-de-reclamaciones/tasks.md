@@ -4,7 +4,7 @@ Requiere `plan.md`. Cada tarea indica qué criterio(s) de `spec.md` cubre y cóm
 
 ## Verificación normativa
 
-- [ ] Comparar los campos, el plazo (15 días hábiles) y la conservación (dos años) de la hoja con el texto vigente de la normativa (DS 011-2011-PCM, DS 101-2022-PCM, Ley 31435 y Ley 32495), en particular si el domicilio es obligatorio, y ajustar spec y plan si algo difiere — cubre: Hoja de Reclamación — verificación: revisión con el negocio o su asesor
+- [x] Comparar los campos, el plazo (15 días hábiles) y la conservación (dos años) de la hoja con el texto vigente de la normativa (DS 011-2011-PCM, DS 101-2022-PCM, Ley 31435 y Ley 32495), en particular si el domicilio es obligatorio, y ajustar spec y plan si algo difiere — cubre: Hoja de Reclamación — verificación: confirmado por el negocio: el domicilio no es obligatorio
 
 ## Backend
 
@@ -22,5 +22,5 @@ Requiere `plan.md`. Cada tarea indica qué criterio(s) de `spec.md` cubre y cóm
 ## Cierre
 
 - [x] Actualizar `docs/diagrama-de-base-de-datos.md` y su imagen, `docs/guia-de-despliegue.md`, `docker-compose.prod.yml`, `backend/.env.example`, `AGENTS.md` y `specs/ht-09-entorno/plan.md` — cubre: coherencia de la documentación — verificación: revisión
-- [ ] Cargar en producción la razón social, el RUC y la dirección del negocio (frontend y backend) y `APP_COMPLAINTS_EMAIL` — cubre: datos del proveedor, aviso al negocio — verificación: manual
-- [ ] Revisar en el navegador y en Gmail la hoja, la constancia, la impresión y los dos correos — cubre: todos los criterios visuales — verificación: manual
+- [x] Cargar en producción la razón social, el RUC y la dirección del negocio (frontend y backend) y `APP_COMPLAINTS_EMAIL` — cubre: datos del proveedor, aviso al negocio — verificación: manual
+- [x] Revisar en el navegador y en Gmail la hoja, la constancia, la impresión y los dos correos — cubre: todos los criterios visuales — verificación: manual

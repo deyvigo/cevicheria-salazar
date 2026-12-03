@@ -175,7 +175,7 @@ El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las
 | HU-48 | Mostrar en los correos del pedido una línea de pasos con íconos y el detalle del pedido (Recibido y Entregado/Recogido) | Usuario | Media     | 4      | ✓     |
 | HU-49 | Dar al correo de recuperación de contraseña el mismo diseño que los demás correos, con un botón para crear la nueva contraseña | Usuario | Baja      | 4      | ✓     |
 | HU-50 | Pie de página en las pantallas de la tienda, con "Sobre nosotros" y los datos del negocio | Usuario | Media     | 4      | ✓     |
-| HU-51 | Libro de Reclamaciones virtual: hoja pública con constancia y copia por correo, enlazada desde el pie de página | Usuario | Alta      | 4      |       |
+| HU-51 | Libro de Reclamaciones virtual: hoja pública con constancia y copia por correo, enlazada desde el pie de página | Usuario | Alta      | 4      | ✓     |
 
 ### Eventos Scrum
 

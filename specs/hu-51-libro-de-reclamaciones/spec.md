@@ -1,7 +1,7 @@
 # Spec: HU-51 — Libro de Reclamaciones virtual
 
 **Épica**: [E5. Perfil del cliente](../../docs/epicas.md#e5)
-**Estado**: En implementación
+**Estado**: Hecha
 
 ## Objetivo
 
@@ -65,7 +65,7 @@ Visitante y Cliente (no hace falta tener cuenta). El negocio recibe los reclamos
 ## Decisiones de la clarificación
 
 - **El correo es el único medio de contacto obligatorio** para la copia y la respuesta. No se envían cartas, así que la hoja no pide el domicilio del consumidor.
-- **Campos de la hoja**: los de los criterios de aceptación. Se comparan con el texto vigente de la normativa antes de cerrar la historia, en particular si el domicilio del consumidor es obligatorio en el libro virtual (ver tareas).
+- **Campos de la hoja**: los de los criterios de aceptación. El negocio confirmó que el domicilio del consumidor no es obligatorio, así que la hoja no lo pide.
 - **Datos del proveedor**: la razón social, el RUC y la dirección vienen de la configuración del negocio. Sin ellos el libro no se publica en producción.
 - **Aviso al negocio** por correo a una dirección configurable por variable de entorno (`APP_COMPLAINTS_EMAIL`); sin ella el reclamo solo se guarda y se registra una advertencia.
 - **Copia al consumidor** siempre, además de la impresión.
