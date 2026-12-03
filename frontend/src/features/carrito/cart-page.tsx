@@ -74,7 +74,7 @@ export function CartPage() {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-6 md:py-8">
       {sharedNotice ? (
         <div className={NOTICE_POSITION}>
           <Notification
@@ -142,7 +142,7 @@ export function CartPage() {
                 })}
               </ul>
             </div>
-            <aside className="sticky top-24 border-l border-border pl-6">
+            <aside className="border-t border-border pt-6 md:sticky md:top-24 md:border-t-0 md:border-l md:pt-0 md:pl-6">
               <OrderSummary summary={summary}>
                 <Button className="w-full" disabled={summary === null} onClick={continueToCheckout}>
                   Continuar

@@ -56,52 +56,63 @@ export function CartItemRow({
 
   return (
     <li
-      className={`flex items-center gap-4 rounded-lg border border-border bg-surface p-4 shadow-sm transition-opacity duration-250 ease-out ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+      className={`flex items-stretch gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm md:items-center md:gap-4 md:p-4 transition-opacity duration-250 ease-out ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
     >
-      {/* The name link is the accessible one; the image link only widens the click target */}
-      <Link {...linkProps} tabIndex={-1} aria-hidden="true" className="flex-none">
+      {/* The name link is the accessible one; the image link only widens the click target. On mobile the square image
+          spans the full height of both rows (stretched height, width from the 1:1 ratio), capped so a long sold-out
+          notice can't widen it and squeeze the name */}
+      <Link
+        {...linkProps}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="aspect-square max-w-24 flex-none self-stretch md:size-20 md:max-w-none md:self-auto"
+      >
         <DishImage
           src={product.imageUrl}
           alt={product.name}
           style={sharedName('image', transitioning)}
-          className="h-20 w-20 rounded-md bg-surface-celeste object-cover"
+          className="h-full w-full rounded-md bg-surface-celeste object-cover"
         />
       </Link>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Link
-          {...linkProps}
-          style={sharedName('name', transitioning)}
-          className="w-fit rounded-sm font-display text-title-sm text-ink hover:underline focus-visible:shadow-focus focus-visible:outline-none"
-        >
-          {product.name}
-        </Link>
-        <span style={sharedName('price', transitioning)} className="w-fit text-body text-ink-muted">
-          {formatPrice(product.price)}
-        </span>
-        {!product.available ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <AvailabilityBadge available={false} />
-            <span className="text-body-sm text-error-text">Este plato está agotado. Quítalo o elige otro de la carta.</span>
-          </div>
-        ) : null}
-      </div>
-      <div className="flex flex-none items-center gap-3">
-        <QuantityStepper
-          value={quantity}
-          min={0}
-          max={quantityCap(purchasable, quantity)}
-          label={product.name}
-          style={sharedName('stepper', transitioning)}
-          onChange={change}
-        />
-        <IconButton
-          type="button"
-          variant="secondary"
-          aria-label={`Eliminar ${product.name} del carrito`}
-          onClick={() => change(0)}
-        >
-          <TrashIcon />
-        </IconButton>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center md:gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <Link
+            {...linkProps}
+            style={sharedName('name', transitioning)}
+            className="w-fit rounded-sm font-display text-title-sm text-ink hover:underline focus-visible:shadow-focus focus-visible:outline-none"
+          >
+            {product.name}
+          </Link>
+          <span style={sharedName('price', transitioning)} className="w-fit text-body text-ink-muted">
+            {formatPrice(product.price)}
+          </span>
+          {!product.available ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <AvailabilityBadge available={false} />
+              <span className="text-body-sm text-error-text">Este plato está agotado. Quítalo o elige otro de la carta.</span>
+            </div>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2 md:flex-none md:flex-nowrap md:gap-3">
+          <QuantityStepper
+            value={quantity}
+            min={0}
+            max={quantityCap(purchasable, quantity)}
+            label={product.name}
+            compact
+            style={sharedName('stepper', transitioning)}
+            onChange={change}
+          />
+          <IconButton
+            type="button"
+            variant="secondary"
+            aria-label={`Eliminar ${product.name} del carrito`}
+            onClick={() => change(0)}
+            className="max-md:h-8 max-md:min-h-8 max-md:w-8"
+          >
+            <TrashIcon className="h-4 w-4 md:h-5 md:w-5" />
+          </IconButton>
+        </div>
       </div>
     </li>
   );

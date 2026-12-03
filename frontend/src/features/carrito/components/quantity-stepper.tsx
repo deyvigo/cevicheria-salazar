@@ -12,6 +12,7 @@ export function QuantityStepper({
   label,
   disabled = false,
   fullWidth = false,
+  compact = false,
   style,
   onChange,
 }: {
@@ -22,6 +23,8 @@ export function QuantityStepper({
   disabled?: boolean;
   // Stretches the field so the whole row width goes to it; the buttons keep their size
   fullWidth?: boolean;
+  // Smaller buttons and field below md, for tight rows such as the cart
+  compact?: boolean;
   style?: CSSProperties;
   onChange: (quantity: number) => void;
 }) {
@@ -44,12 +47,15 @@ export function QuantityStepper({
     if (next !== value) onChange(next);
   }
 
+  const buttonSize = compact ? 'max-md:h-8 max-md:min-h-8 max-md:w-8' : '';
+  const iconSize = compact ? 'h-4 w-4 md:h-5 md:w-5' : undefined;
+
   return (
     <div
       role="group"
       style={style}
       aria-label={`Cantidad de ${label}`}
-      className={`flex items-center gap-2 ${fullWidth ? 'w-full' : ''}`}
+      className={`flex items-center ${compact ? 'gap-1 md:gap-2' : 'gap-2'} ${fullWidth ? 'w-full' : ''}`}
     >
       <Button
         type="button"
@@ -57,9 +63,9 @@ export function QuantityStepper({
         aria-label={`Quitar una unidad de ${label}`}
         disabled={disabled || value <= min}
         onClick={() => onChange(value - 1)}
-        className="w-10 flex-none px-0!"
+        className={`w-10 flex-none px-0! ${buttonSize}`}
       >
-        <MinusIcon strokeWidth={2.5} />
+        <MinusIcon strokeWidth={2.5} className={iconSize} />
       </Button>
       <input
         type="text"
@@ -76,7 +82,7 @@ export function QuantityStepper({
           event.currentTarget.blur();
         }}
         onFocus={(event) => event.currentTarget.select()}
-        className={`h-10 min-w-0 rounded-md border border-border-strong px-2 text-center text-body text-ink focus:border-focus-ring focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-disabled disabled:text-ink-disabled ${fullWidth ? 'flex-1' : 'w-16 flex-none'}`}
+        className={`h-10 min-w-0 rounded-md border border-border-strong px-2 text-center text-body text-ink focus:border-focus-ring focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-disabled disabled:text-ink-disabled ${fullWidth ? 'flex-1' : 'w-16 flex-none'} ${compact ? 'max-md:h-8 max-md:w-10' : ''}`}
       />
       <Button
         type="button"
@@ -84,9 +90,9 @@ export function QuantityStepper({
         aria-label={`Agregar una unidad de ${label}`}
         disabled={disabled || value >= max}
         onClick={() => onChange(value + 1)}
-        className="w-10 flex-none px-0!"
+        className={`w-10 flex-none px-0! ${buttonSize}`}
       >
-        <PlusIcon strokeWidth={2.5} />
+        <PlusIcon strokeWidth={2.5} className={iconSize} />
       </Button>
     </div>
   );

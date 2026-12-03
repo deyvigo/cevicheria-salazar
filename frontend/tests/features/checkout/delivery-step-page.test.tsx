@@ -97,7 +97,7 @@ describe('DeliveryStepPage', () => {
 
     const nav = await screen.findByRole('navigation', { name: 'Pasos de la compra' });
     await waitFor(() => expect(within(nav).getAllByRole('listitem')).toHaveLength(5));
-    expect(within(nav).getByText('Inicio de sesión')).toBeInTheDocument();
+    expect(within(nav).getByText('Ingreso')).toBeInTheDocument();
     expect(within(nav).getAllByRole('listitem')[2]).toHaveAttribute('aria-current', 'step');
     expect(within(nav).getAllByRole('listitem')[2]).toHaveTextContent('Entrega');
   });
