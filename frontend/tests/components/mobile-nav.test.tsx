@@ -112,4 +112,21 @@ describe('MobileNav', () => {
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
+
+  it('sube al inicio de la pantalla al cambiar de pestaña, también al tocar la actual', async () => {
+    const user = userEvent.setup();
+    vi.mocked(authApi.me).mockRejectedValue(new Error('401'));
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    renderNav('/menu');
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('link', { name: 'Inicio' }));
+    expect(await screen.findByText('Pagina de inicio')).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+
+    await user.click(screen.getByRole('link', { name: 'Inicio' }));
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+    scrollTo.mockRestore();
+  });
 });

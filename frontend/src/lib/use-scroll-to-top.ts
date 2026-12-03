@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 
-// The router keeps the window scroll between screens, and the checkout's continue buttons sit at the bottom on mobile
+export function scrollToTop() {
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
+// The router keeps the window scroll between screens, so a screen reached from a button or link at the bottom would open scrolled down
 export function useScrollToTop() {
-  useEffect(() => {
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-  }, []);
+  useEffect(scrollToTop, []);
 }

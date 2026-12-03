@@ -9,6 +9,7 @@ import { NOTICE_POSITION } from '@/components/notice-position';
 import { useAuth } from '@/context/auth-context';
 import { useSignOut } from '@/features/auth/use-sign-out';
 import { selectProductCount, useCartStore } from '@/features/carrito/cart-store';
+import { scrollToTop } from '@/lib/use-scroll-to-top';
 
 const ITEM =
   'relative flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-caption focus-visible:shadow-focus focus-visible:outline-none';
@@ -19,9 +20,21 @@ function itemClass({ isActive }: { isActive: boolean }) {
   return `${ITEM} ${isActive ? 'font-bold text-action' : 'text-ink-muted'}`;
 }
 
-function Item({ to, end, label, children }: { to: string; end?: boolean; label: string; children: ReactNode }) {
+function Item({
+  to,
+  end,
+  label,
+  onNavigate,
+  children,
+}: {
+  to: string;
+  end?: boolean;
+  label: string;
+  onNavigate: () => void;
+  children: ReactNode;
+}) {
   return (
-    <NavLink to={to} end={end} className={itemClass}>
+    <NavLink to={to} end={end} onClick={onNavigate} className={itemClass}>
       {children}
       {label}
     </NavLink>
@@ -31,7 +44,7 @@ function Item({ to, end, label, children }: { to: string; end?: boolean; label: 
 export function MobileNav() {
   const { user, isLoading } = useAuth();
   const count = useCartStore(selectProductCount);
-  const { pathname, search } = useLocation();
+  const { pathname, search, key } = useLocation();
   const { signOut, failed, dismissFailure } = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
   // Closing during render on a route change, same pattern as the cart link
@@ -40,6 +53,16 @@ export function MobileNav() {
     setOpenedAt(pathname);
     setMenuOpen(false);
   }
+  // Scrolling waits for the new screen: doing it on click would only scroll the screen being left
+  const scrollPending = useRef(false);
+  useEffect(() => {
+    if (!scrollPending.current) return;
+    scrollPending.current = false;
+    scrollToTop();
+  }, [key]);
+  const goingTo = () => {
+    scrollPending.current = true;
+  };
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -70,13 +93,13 @@ export function MobileNav() {
         aria-label="Navegación principal"
         className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
-        <Item to="/" end label="Inicio">
+        <Item to="/" end label="Inicio" onNavigate={goingTo}>
           <HomeIcon className="h-6 w-6" />
         </Item>
-        <Item to="/menu" label="Carta">
+        <Item to="/menu" label="Carta" onNavigate={goingTo}>
           <MenuIcon className="h-6 w-6" />
         </Item>
-        <NavLink to="/cart" aria-label={cartLabel} className={itemClass}>
+        <NavLink to="/cart" aria-label={cartLabel} onClick={goingTo} className={itemClass}>
           <CartIcon className="h-6 w-6" />
           <span aria-hidden="true">Carrito</span>
           {count > 0 ? (
@@ -111,15 +134,15 @@ export function MobileNav() {
               >
                 <p className="px-4 py-2 text-label text-ink-muted">{user.firstName}</p>
                 {user.role === 'ADMINISTRADOR' ? (
-                  <Link to="/admin" role="menuitem" className={MENU_ITEM}>
+                  <Link to="/admin" role="menuitem" onClick={goingTo} className={MENU_ITEM}>
                     Panel de administración
                   </Link>
                 ) : (
                   <>
-                    <Link to="/perfil" role="menuitem" className={MENU_ITEM}>
+                    <Link to="/perfil" role="menuitem" onClick={goingTo} className={MENU_ITEM}>
                       Mi perfil
                     </Link>
-                    <Link to="/perfil/mis-pedidos" role="menuitem" className={MENU_ITEM}>
+                    <Link to="/perfil/mis-pedidos" role="menuitem" onClick={goingTo} className={MENU_ITEM}>
                       Mis pedidos
                     </Link>
                   </>

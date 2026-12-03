@@ -8,7 +8,7 @@ import { CheckoutStepper } from '@/features/checkout/components/checkout-stepper
 import { OrderConfirmation } from '@/features/checkout/components/order-confirmation';
 import { useCheckoutStore } from '@/features/checkout/checkout-store';
 import { useOrder } from '@/features/checkout/use-order';
-import { useScrollToTop } from '@/features/checkout/use-scroll-to-top';
+import { useScrollToTop } from '@/lib/use-scroll-to-top';
 
 // Past this the page stops asking and tells the customer they will be notified
 export const ORDER_WAIT_LIMIT_MS = 2 * 60 * 1000;

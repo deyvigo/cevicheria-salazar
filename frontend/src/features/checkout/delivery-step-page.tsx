@@ -15,7 +15,7 @@ import { useCheckoutStore } from '@/features/checkout/checkout-store';
 import { useDeliveryCost } from '@/features/checkout/use-delivery-cost';
 import { AddressDialog } from '@/features/perfil/components/address-dialog';
 import { useAddresses } from '@/features/perfil/use-addresses';
-import { useScrollToTop } from '@/features/checkout/use-scroll-to-top';
+import { useScrollToTop } from '@/lib/use-scroll-to-top';
 
 const PHONE_PATTERN = /^9[0-9]{8}$/;
 
