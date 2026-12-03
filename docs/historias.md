@@ -54,6 +54,7 @@ Historias técnicas (HT): trabajo necesario para el proyecto que no entrega valo
 | HU-50 | Como visitante, quiero ver al final de cada pantalla de la tienda un pie de página con información sobre el negocio, para conocerlo y saber cómo contactarlo. | Media     |
 | HU-53 | Como visitante o cliente, quiero usar la tienda desde mi celular con una barra de navegación inferior, textos de tamaño adecuado y los platos favoritos en un carrusel, para pedir cómodamente sin apretar la pantalla. | Alta      |
 | HU-54 | Como visitante o cliente, quiero ver la carta en mi celular con las categorías en una fila de chips, un selector de orden compacto y los platos en dos columnas, para encontrar y elegir un plato sin apretar la pantalla. | Alta      |
+| HU-55 | Como visitante o cliente, quiero ver el detalle de un plato en mi celular en una sola columna, con la foto, los datos y la compra uno debajo del otro, para decidir y agregarlo sin hacer zoom. | Alta      |
 
 <a id="e3"></a>
 
