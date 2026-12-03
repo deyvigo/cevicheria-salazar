@@ -52,6 +52,7 @@ Historias técnicas (HT): trabajo necesario para el proyecto que no entrega valo
 | HU-45 | Como visitante, quiero ver al entrar a la tienda una imagen principal con la propuesta del restaurante y un acceso directo a la carta, para saber dónde estoy y empezar a pedir. | Media     |
 | HU-46 | Como visitante, quiero ver en la página de inicio los platos más vendidos en una grilla destacada, y agregarlos al carrito desde ahí, para decidir rápido qué pedir. | Media     |
 | HU-50 | Como visitante, quiero ver al final de cada pantalla de la tienda un pie de página con información sobre el negocio, para conocerlo y saber cómo contactarlo. | Media     |
+| HU-53 | Como visitante o cliente, quiero usar la tienda desde mi celular con una barra de navegación inferior, textos de tamaño adecuado y los platos favoritos en un carrusel, para pedir cómodamente sin apretar la pantalla. | Alta      |
 
 <a id="e3"></a>
 
