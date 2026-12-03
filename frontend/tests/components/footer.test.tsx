@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Footer } from '@/components/footer';
 import { BUSINESS_INFO, type BusinessInfo } from '@/lib/business-info';
@@ -7,15 +8,15 @@ afterEach(() => vi.useRealTimers());
 
 describe('Footer', () => {
   it('es la región de cierre y muestra "Sobre nosotros" con el texto del negocio', () => {
-    render(<Footer />);
+    render(<Footer />, { wrapper: MemoryRouter });
 
     const footer = screen.getByRole('contentinfo');
     expect(within(footer).getByRole('heading', { name: 'Sobre nosotros' })).toBeInTheDocument();
     expect(within(footer).getByText(BUSINESS_INFO.about)).toBeInTheDocument();
   });
 
-  it('con los datos por defecto no muestra la sección de datos del negocio', () => {
-    render(<Footer />);
+  it('sin datos del negocio no muestra la sección de datos', () => {
+    render(<Footer info={{ name: BUSINESS_INFO.name, about: BUSINESS_INFO.about }} />, { wrapper: MemoryRouter });
 
     expect(screen.queryByRole('region', { name: 'Datos del negocio' })).not.toBeInTheDocument();
     expect(screen.queryByRole('term')).not.toBeInTheDocument();
@@ -23,7 +24,7 @@ describe('Footer', () => {
 
   it('muestra cada dato definido y no deja filas vacías', () => {
     const info: BusinessInfo = { ...BUSINESS_INFO, legalName: 'Salazar SAC', ruc: '20123456789', phone: '987 654 321', hours: 'Lun a Dom, 12:00 a 18:00' };
-    render(<Footer info={info} />);
+    render(<Footer info={info} />, { wrapper: MemoryRouter });
 
     const business = screen.getByRole('region', { name: 'Datos del negocio' });
     expect(within(business).getByText('Salazar SAC')).toBeInTheDocument();
@@ -37,14 +38,17 @@ describe('Footer', () => {
   it('muestra la línea de derechos con el año actual y el nombre del negocio', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2027-03-01T12:00:00Z'));
-    render(<Footer />);
+    render(<Footer />, { wrapper: MemoryRouter });
 
     expect(screen.getByText(/© 2027 Cevichería Salazar\. Todos los derechos reservados\./)).toBeInTheDocument();
   });
 
-  it('no repite la navegación del encabezado', () => {
-    render(<Footer />);
+  it('solo enlaza al Libro de Reclamaciones, sin repetir la navegación del encabezado', () => {
+    render(<Footer />, { wrapper: MemoryRouter });
 
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAccessibleName('Libro de Reclamaciones');
+    expect(links[0]).toHaveAttribute('href', '/libro-de-reclamaciones');
   });
 });

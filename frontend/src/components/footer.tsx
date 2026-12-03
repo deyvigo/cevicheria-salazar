@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BUSINESS_INFO, type BusinessInfo } from '@/lib/business-info';
 
 interface FooterProps {
@@ -16,7 +17,7 @@ export function Footer({ info = BUSINESS_INFO }: FooterProps) {
   ].filter((detail) => detail.value);
 
   return (
-    <footer className="mt-auto border-t border-border bg-surface-celeste px-6 py-8">
+    <footer className="mt-auto print:hidden border-t border-border bg-surface-celeste px-6 py-8">
       <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-2">
         <section aria-labelledby="footer-about">
           <h2 id="footer-about" className="font-display text-title-sm text-ink">
@@ -43,9 +44,17 @@ export function Footer({ info = BUSINESS_INFO }: FooterProps) {
           </section>
         )}
       </div>
-      <p className="mx-auto mt-8 w-full max-w-5xl border-t border-border pt-4 text-caption text-ink-subtle">
-        © {year} {info.name}. Todos los derechos reservados.
-      </p>
+      <div className="mx-auto mt-8 flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-caption">
+        <p className="text-ink-subtle">
+          © {year} {info.name}. Todos los derechos reservados.
+        </p>
+        <Link
+          to="/libro-de-reclamaciones"
+          className="font-bold text-link underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:shadow-focus focus-visible:outline-none"
+        >
+          Libro de Reclamaciones
+        </Link>
+      </div>
     </footer>
   );
 }
