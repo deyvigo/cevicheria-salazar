@@ -27,4 +27,10 @@ describe('SortSelect', () => {
 
     expect(onChange).toHaveBeenCalledWith('rating_desc');
   });
+
+  it('oculta la etiqueta solo visualmente en móvil, sin quitarla a los lectores de pantalla', () => {
+    render(<SortSelect value="name_asc" onChange={vi.fn()} />);
+
+    expect(screen.getByText('Ordenar por')).toHaveClass('sr-only', 'md:not-sr-only');
+  });
 });

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CategoryList } from '@/features/catalogo/components/category-list';
 
 const CATEGORIES = [
@@ -62,5 +62,15 @@ describe('CategoryList', () => {
 
     expect(screen.getByRole('link', { name: 'Todos' })).toHaveAttribute('href', '/menu?q=ceviche+mixto');
     expect(screen.getByRole('link', { name: 'Ceviches' })).toHaveAttribute('href', '/menu/ceviches?q=ceviche+mixto');
+  });
+
+  it('centra el chip activo en la fila al cargar', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    renderList('ceviches');
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ inline: 'center', block: 'nearest' });
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   });
 });
