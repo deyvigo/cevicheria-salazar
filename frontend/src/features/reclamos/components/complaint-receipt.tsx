@@ -46,13 +46,13 @@ export function ComplaintReceipt({ complaint }: { complaint: Complaint }) {
           <p className="text-caption text-ink-muted">Hoja de Reclamación</p>
           <p className="font-display text-title-md text-ink">{complaint.code}</p>
         </div>
-        <dl className="grid grid-cols-[9rem_1fr] gap-x-4 gap-y-2 text-body">
+        <dl className="grid gap-x-4 gap-y-1 text-body md:grid-cols-[9rem_1fr] md:gap-y-2">
           {rows
             .filter((row): row is [string, string] => row[1] !== null && row[1] !== '')
             .map(([label, value]) => (
               <div key={label} className="contents">
                 <dt className="font-bold text-ink-muted">{label}</dt>
-                <dd className="min-w-0 break-words text-ink">{value}</dd>
+                <dd className="mb-2 min-w-0 break-words text-ink md:mb-0">{value}</dd>
               </div>
             ))}
         </dl>
@@ -67,7 +67,9 @@ export function ComplaintReceipt({ complaint }: { complaint: Complaint }) {
       </Card>
 
       <div className="print:hidden">
-        <Button onClick={() => window.print()}>Imprimir</Button>
+        <Button onClick={() => window.print()} className="w-full md:w-auto">
+          Imprimir
+        </Button>
       </div>
     </div>
   );
