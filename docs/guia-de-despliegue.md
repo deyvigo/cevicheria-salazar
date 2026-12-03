@@ -97,14 +97,14 @@ MP_WEBHOOK_SECRET=<clave secreta del webhook>
 APP_PUBLIC_API_URL=https://api.cevicheria-salazar.site
 
 APP_COMPLAINTS_EMAIL=<correo del negocio que recibe los reclamos>
-APP_BUSINESS_LEGAL_NAME=<razón social>
+APP_BUSINESS_LEGAL_NAME="<razón social>"
 APP_BUSINESS_RUC=<RUC>
-APP_BUSINESS_ADDRESS=<dirección>
+APP_BUSINESS_ADDRESS="<dirección>"
 ```
 
 Notas:
 
-- `APP_COMPLAINTS_EMAIL` es el correo del negocio que recibe el aviso de cada hoja del Libro de Reclamaciones (HU-51); sin él las hojas se guardan y el consumidor recibe su copia, pero el negocio no se entera. `APP_BUSINESS_*` son los datos del proveedor que salen en la hoja (los vacíos se omiten). La API limita los envíos por IP usando `X-Forwarded-For` de Traefik (`server.forward-headers-strategy: native`).
+- `APP_COMPLAINTS_EMAIL` es el correo del negocio que recibe el aviso de cada hoja del Libro de Reclamaciones (HU-51); sin él las hojas se guardan y el consumidor recibe su copia, pero el negocio no se entera. `APP_BUSINESS_*` son los datos del proveedor que salen en la hoja (los vacíos se omiten; los valores con espacios van entre comillas dobles). La API limita los envíos por IP usando `X-Forwarded-For` de Traefik (`server.forward-headers-strategy: native`).
 
 - `COMPOSE_FILE` hace que `docker compose` combine la base con el override de Traefik sin repetir `-f docker-compose.prod.yml -f docker-compose.traefik.yml` en cada comando. `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER` solo los usa ese override.
 - `SERVER_FORWARD_HEADERS_STRATEGY=framework` es imprescindible: sin él, detrás de un proxy inverso Spring arma el `redirect_uri` de Google con `http://` y Google lo rechaza.
@@ -194,8 +194,9 @@ La rama `deploy` es la que corre en producción. Los tests corren en GitHub Acti
    - Directorio de salida: `dist`
 3. Variable de entorno: `VITE_API_URL=https://api.cevicheria-salazar.site/api` (se fija en la compilación, hay que recompilar si cambia).
 4. Opcional: `VITE_MAP_TILE_URL` si no se usa OpenStreetMap.
-5. Tras el primer despliegue, Pages entrega una URL `<proyecto>.pages.dev`. En el proyecto, ir a **Custom domains > Set up a custom domain** y escribir `cevicheria-salazar.site`.
-6. Como el DNS está en Cloudflare, Pages crea el registro del dominio raíz por su cuenta, valida el dominio y emite el certificado; suele tardar unos minutos.
+5. Datos del negocio para el pie de página y la Hoja de Reclamación: `VITE_BUSINESS_LEGAL_NAME`, `VITE_BUSINESS_RUC`, `VITE_BUSINESS_ADDRESS`, `VITE_BUSINESS_PHONE` y `VITE_BUSINESS_HOURS` (los vacíos se omiten; también se fijan en la compilación). Los de razón social, RUC y dirección deben coincidir con `APP_BUSINESS_*` del backend.
+6. Tras el primer despliegue, Pages entrega una URL `<proyecto>.pages.dev`. En el proyecto, ir a **Custom domains > Set up a custom domain** y escribir `cevicheria-salazar.site`.
+7. Como el DNS está en Cloudflare, Pages crea el registro del dominio raíz por su cuenta, valida el dominio y emite el certificado; suele tardar unos minutos.
 
 ## Protección con Cloudflare (fase posterior)
 
