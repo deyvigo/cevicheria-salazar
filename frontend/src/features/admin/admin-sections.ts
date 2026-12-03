@@ -4,6 +4,7 @@ export const ADMIN_SECTIONS = [
   { path: 'zonas-delivery', label: 'Zonas de delivery' },
   { path: 'pedidos', label: 'Pedidos' },
   { path: 'cupones', label: 'Cupones' },
+  { path: 'reclamos', label: 'Reclamos' },
   { path: 'reportes', label: 'Reportes' },
 ] as const;
 
