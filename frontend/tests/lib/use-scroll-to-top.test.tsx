@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useScrollToTop } from '@/features/checkout/use-scroll-to-top';
+import { useScrollToTop } from '@/lib/use-scroll-to-top';
 
 describe('useScrollToTop', () => {
   afterEach(() => vi.restoreAllMocks());

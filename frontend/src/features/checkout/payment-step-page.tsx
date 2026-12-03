@@ -19,7 +19,7 @@ import { couponErrorMessage, isCouponRejection, useCouponQuote } from '@/feature
 import { useDeliveryCost } from '@/features/checkout/use-delivery-cost';
 import { formatPrice } from '@/features/catalogo/format';
 import { NOTICE_POSITION } from '@/components/notice-position';
-import { useScrollToTop } from '@/features/checkout/use-scroll-to-top';
+import { useScrollToTop } from '@/lib/use-scroll-to-top';
 
 export function PaymentStepPage() {
   useScrollToTop();

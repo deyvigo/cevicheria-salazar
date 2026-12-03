@@ -257,7 +257,7 @@ describe('PaymentStepPage', () => {
       await user.click(await screen.findByRole('button', { name: 'Pagar S/ 68.50' }));
 
       const alert = await screen.findByRole('alert');
-      expect(alert.parentElement).toHaveClass('fixed', 'right-4', 'bottom-24', 'md:right-6', 'md:bottom-6');
+      expect(alert.parentElement).toHaveClass('fixed', 'inset-x-4', 'justify-center', 'bottom-24', 'md:right-6', 'md:bottom-6');
       await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument(), {
         timeout: NOTIFICATION_DURATION_MS + 1500,
       });

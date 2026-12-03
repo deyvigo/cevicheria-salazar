@@ -12,6 +12,7 @@ import { ComplaintReceipt } from '@/features/reclamos/components/complaint-recei
 import { complaintSchema, type ComplaintFormValues } from '@/features/reclamos/complaint-schema';
 import { createComplaint, type Complaint } from '@/features/reclamos/complaints-api';
 import type { ApiErrorResponse } from '@/lib/api';
+import { useScrollToTop } from '@/lib/use-scroll-to-top';
 
 const FIELD_CLASSES =
   'w-full rounded-md border border-border-strong px-4 py-3 text-body text-ink placeholder:text-ink-subtle focus:border-focus-ring focus:outline-none';
@@ -54,6 +55,7 @@ function Checkbox({ label, error, ...props }: { label: string; error?: string } 
 }
 
 export function ComplaintPage() {
+  useScrollToTop();
   const { user } = useAuth();
   // One id per page visit, so a retry or a double click never files the sheet twice
   const [submissionId] = useState(() => crypto.randomUUID());
