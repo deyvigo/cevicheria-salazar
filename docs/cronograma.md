@@ -153,7 +153,7 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 
 **Objetivo del sprint:** que el Cliente reciba la confirmación de su pedido, con su número y un correo de confirmación, como paso final del checkout, y que el Administrador vea los pedidos en el panel, con actualización en tiempo real, y cambie su etapa de entrega. El resto del backlog del sprint se define en su Sprint Planning.
 
-El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47) mejorar los correos de estado del pedido (HU-48) dar estilo al correo de recuperación de contraseña (HU-49) agregar un pie de página a la tienda (HU-50) sumar el Libro de Reclamaciones virtual (HU-51) atender sus reclamos desde el panel (HU-52) adaptar a móvil la navegación y la página de inicio (HU-53) la carta (HU-54) el detalle de plato (HU-55) el Libro de Reclamaciones (HU-56) y el carrito y el checkout (HU-57); la revisión y la retrospectiva pasan al 04/12.
+El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47) mejorar los correos de estado del pedido (HU-48) dar estilo al correo de recuperación de contraseña (HU-49) agregar un pie de página a la tienda (HU-50) sumar el Libro de Reclamaciones virtual (HU-51) atender sus reclamos desde el panel (HU-52) adaptar a móvil la navegación y la página de inicio (HU-53) la carta (HU-54) el detalle de plato (HU-55) el Libro de Reclamaciones (HU-56) el carrito y el checkout (HU-57) y las notificaciones (HU-58); la revisión y la retrospectiva pasan al 04/12.
 
 ### Elementos del backlog incluidos
 
@@ -182,6 +182,7 @@ El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las
 | HU-55 | El detalle de plato en móvil: una columna con foto, datos y compra, y reseñas sin desbordes | Usuario | Alta      | 4      | ✓     |
 | HU-56 | El Libro de Reclamaciones en móvil: formulario y constancia a todo el ancho | Usuario | Media     | 4      | ✓     |
 | HU-57 | El carrito y el checkout en móvil: resumen debajo, platos en dos filas, pasos compactos y tabla del pedido sin precio unitario | Usuario | Alta      | 4      | ✓     |
+| HU-58 | Notificaciones compactas y centradas en móvil, y scroll al inicio al navegar desde la barra inferior o el pie | Usuario | Media     | 4      | ✓     |
 
 ### Eventos Scrum
 
