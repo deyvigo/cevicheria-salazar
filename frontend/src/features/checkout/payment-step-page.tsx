@@ -19,8 +19,10 @@ import { couponErrorMessage, isCouponRejection, useCouponQuote } from '@/feature
 import { useDeliveryCost } from '@/features/checkout/use-delivery-cost';
 import { formatPrice } from '@/features/catalogo/format';
 import { NOTICE_POSITION } from '@/components/notice-position';
+import { useScrollToTop } from '@/features/checkout/use-scroll-to-top';
 
 export function PaymentStepPage() {
+  useScrollToTop();
   const { user } = useAuth();
   const items = useCartStore((state) => state.items);
   const deliveryType = useCheckoutStore((state) => state.deliveryType);
@@ -126,7 +128,7 @@ export function PaymentStepPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-6 md:py-8">
       <h1 className="font-display text-title-lg text-ink">Pago</h1>
       <CheckoutStepper currentStep="payment" isAuthenticated={user !== null && !startedAsVisitor} />
       <div className="grid items-start gap-6 md:grid-cols-[1fr_20rem]">
@@ -152,7 +154,7 @@ export function PaymentStepPage() {
             </div>
           ) : null}
         </div>
-        <aside className="sticky top-24 border-l border-border pl-6">
+        <aside className="border-t border-border pt-6 md:sticky md:top-24 md:border-t-0 md:border-l md:pt-0 md:pl-6">
           <OrderSummary summary={summary} delivery={delivery} couponCode={couponCode}>
             <div className="flex flex-col gap-3">
               <CouponForm

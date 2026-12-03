@@ -1,8 +1,8 @@
 export type CheckoutStepId = 'cart' | 'login' | 'delivery' | 'payment' | 'done';
 
 export const CHECKOUT_STEPS: ReadonlyArray<{ id: CheckoutStepId; title: string; description: string }> = [
-  { id: 'cart', title: 'Carrito de compras', description: 'Revisa tus productos' },
-  { id: 'login', title: 'Inicio de sesión', description: 'Ingresa a tu cuenta' },
+  { id: 'cart', title: 'Carrito', description: 'Revisa tus productos' },
+  { id: 'login', title: 'Ingreso', description: 'Ingresa a tu cuenta' },
   { id: 'delivery', title: 'Entrega', description: 'Elige dónde recibir tu pedido' },
   { id: 'payment', title: 'Pago', description: 'Elige cómo vas a pagar' },
   { id: 'done', title: '¡Listo!', description: 'Revisa el detalle de tu pedido' },
@@ -17,7 +17,7 @@ export function CheckoutStepper({ currentStep, isAuthenticated }: CheckoutSteppe
   const steps = CHECKOUT_STEPS.filter((step) => !(isAuthenticated && step.id === 'login'));
 
   return (
-    <nav aria-label="Pasos de la compra" className="rounded-lg border border-border bg-surface p-6 shadow-sm">
+    <nav aria-label="Pasos de la compra" className="rounded-lg border border-border bg-surface p-4 shadow-sm md:p-6">
       <ol className="flex items-start">
         {steps.map((step, index) => {
           const isCurrent = step.id === currentStep;
@@ -25,20 +25,20 @@ export function CheckoutStepper({ currentStep, isAuthenticated }: CheckoutSteppe
             <li
               key={step.id}
               aria-current={isCurrent ? 'step' : undefined}
-              className="relative flex flex-1 flex-col items-center gap-2 text-center"
+              className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5 px-0.5 text-center md:gap-2 md:px-0"
             >
               {index > 0 ? (
-                <span aria-hidden="true" className="absolute top-5 right-1/2 left-[-50%] -z-0 h-0.5 bg-border" />
+                <span aria-hidden="true" className="absolute top-4 right-1/2 left-[-50%] -z-0 h-0.5 bg-border md:top-5" />
               ) : null}
               <span
-                className={`relative z-10 flex size-10 items-center justify-center rounded-full font-display text-title-sm ${
+                className={`relative z-10 flex size-8 items-center justify-center rounded-full font-display text-label md:size-10 md:text-title-sm ${
                   isCurrent ? 'bg-action text-on-action' : 'bg-surface-disabled text-ink'
                 }`}
               >
                 {index + 1}
               </span>
-              <span className="text-body font-bold text-ink">{step.title}</span>
-              <span className="text-body-sm text-ink-muted">{step.description}</span>
+<span className="text-caption text-ink md:text-body md:font-bold">{step.title}</span>
+              <span className="hidden text-body-sm text-ink-muted md:block">{step.description}</span>
             </li>
           );
         })}
