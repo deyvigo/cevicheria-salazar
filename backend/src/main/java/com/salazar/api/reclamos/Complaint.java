@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+import com.salazar.api.common.exception.ComplaintAlreadyRespondedException;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -84,6 +85,19 @@ public class Complaint {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private ComplaintStatus status = ComplaintStatus.PENDIENTE;
+
+    @Column(length = 3000)
+    private String response;
+
+    @Column(name = "responded_at")
+    private Instant respondedAt;
+
+    @Column(name = "responded_by")
+    private Long respondedBy;
+
     @SuppressWarnings("java:S107")
     public Complaint(
             String code,
@@ -122,6 +136,16 @@ public class Complaint {
         this.claimedAmount = claimedAmount;
         this.detail = detail;
         this.request = request;
+    }
+
+    public void respond(String text, Long adminId) {
+        if (status == ComplaintStatus.RESPONDIDA) {
+            throw new ComplaintAlreadyRespondedException();
+        }
+        this.response = text;
+        this.respondedBy = adminId;
+        this.respondedAt = Instant.now();
+        this.status = ComplaintStatus.RESPONDIDA;
     }
 
     @PrePersist

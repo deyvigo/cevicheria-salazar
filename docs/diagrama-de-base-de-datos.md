@@ -6,7 +6,7 @@
 
 El diagrama es el modelo entidad-relación (ER) que se persiste en el contenedor **PostgreSQL** del [diagrama de despliegue](diagrama-de-despliegue.md) y que implementa la capa de **Repositorios (Spring Data JPA)** del [diagrama de arquitectura](diagrama-de-arquitectura.md). Corresponde a la historia técnica **HT-06** de la épica [E0. Fundamentos del proyecto](epicas.md#e0).
 
-Por ahora modela el dominio de **autenticación y registro** (épica [E1](epicas.md#e1)) y el **catálogo** (épica [E2](epicas.md#e2), HU-07) y las **direcciones de entrega** del perfil (épica [E5](epicas.md#e5), HU-24); los **pedidos y pagos** (épica [E4](epicas.md#e4), HU-19) se agregan en la migración `V10__orders.sql` y la etapa de entrega (HU-25) en `V12__order_delivery_status.sql`; la marca del correo de confirmación (HU-21) en `V13__order_confirmation_sent.sql`; la tabla de pedidos del panel (HU-32) solo agrega un índice, en `V14__admin_orders_indexes.sql`; el flujo completo de estados de entrega, el motivo y el reembolso pendiente (HU-26) en `V15__order_delivery_flow.sql`; el reporte de ventas del panel (HU-34) solo agrega un índice parcial sobre `paid_at` de los pedidos `PAGADO`, en `V18__sales_report_indexes.sql`; los cupones de descuento (HU-42) en `V20__coupons.sql`; el Libro de Reclamaciones (HU-51) en `V21__complaints.sql`. El carrito no se persiste en la base de datos: vive en el navegador.
+Por ahora modela el dominio de **autenticación y registro** (épica [E1](epicas.md#e1)) y el **catálogo** (épica [E2](epicas.md#e2), HU-07) y las **direcciones de entrega** del perfil (épica [E5](epicas.md#e5), HU-24); los **pedidos y pagos** (épica [E4](epicas.md#e4), HU-19) se agregan en la migración `V10__orders.sql` y la etapa de entrega (HU-25) en `V12__order_delivery_status.sql`; la marca del correo de confirmación (HU-21) en `V13__order_confirmation_sent.sql`; la tabla de pedidos del panel (HU-32) solo agrega un índice, en `V14__admin_orders_indexes.sql`; el flujo completo de estados de entrega, el motivo y el reembolso pendiente (HU-26) en `V15__order_delivery_flow.sql`; el reporte de ventas del panel (HU-34) solo agrega un índice parcial sobre `paid_at` de los pedidos `PAGADO`, en `V18__sales_report_indexes.sql`; los cupones de descuento (HU-42) en `V20__coupons.sql`; el Libro de Reclamaciones (HU-51) en `V21__complaints.sql` y la respuesta a cada hoja desde el panel (HU-52) en `V22__complaint_responses.sql`. El carrito no se persiste en la base de datos: vive en el navegador.
 
 ### Tablas
 
@@ -92,11 +92,12 @@ Por ahora modela el dominio de **autenticación y registro** (épica [E1](epicas
   - `confirmation_sent_at`: se marca de forma atómica cuando se reclama el envío del correo de confirmación (HU-21), de modo que un pedido nunca lo envía dos veces. Los pedidos anteriores a HU-21 quedan vacíos y no reciben correo.
   - `preference_id`, `init_point`: la preferencia de Mercado Pago y la URL de pago, para depurar.
 
-- **complaints**: hojas del Libro de Reclamaciones (HU-51, migración `V21__complaints.sql`). Solo se insertan: la hoja no se edita ni se borra (se conserva dos años).
+- **complaints**: hojas del Libro de Reclamaciones (HU-51, migración `V21__complaints.sql`). La hoja no se edita ni se borra (se conserva dos años); solo cambia al ser respondida desde el panel (HU-52, migración `V22__complaint_responses.sql`).
   - `code`: número correlativo `HR-<año>-<6 dígitos>`, único; sale de `complaint_counters (year, last_number)`, que se incrementa de forma atómica (`INSERT ... ON CONFLICT DO UPDATE ... RETURNING`).
   - `submission_id`: UUID único generado por el navegador; un reenvío con el mismo valor devuelve la hoja ya guardada en vez de crear otra.
   - `type` (`RECLAMO` o `QUEJA`), datos del consumidor (nombres, documento, teléfono, `email`), `is_minor` con `guardian_name` y `guardian_document_number` (obligatorios si es menor, `CHECK`), `order_code` (texto libre, sin clave foránea), `good_description`, `claimed_amount`, `detail` y `request`.
   - `user_id`: opcional, la cuenta con la que se envió la hoja; es solo referencia.
+  - `status` (`PENDIENTE` o `RESPONDIDA`), `response` (hasta 3000 caracteres), `responded_at` y `responded_by` (administrador): se llenan juntos al responder (`CHECK`), una sola vez. El plazo de 15 días hábiles no se guarda: se calcula desde `created_at`.
 
 - **coupons**: códigos de descuento (HU-42, migración `V20__coupons.sql`).
   - `code`: único y guardado ya en mayúsculas y sin espacios (`CHECK`); el cliente puede escribirlo de cualquier forma.

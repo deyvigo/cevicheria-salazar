@@ -92,6 +92,27 @@ public class ApiExceptionHandler {
                 .body(ApiError.of(HttpStatus.NOT_FOUND.value(), "No encontrado", ex.getMessage()));
     }
 
+    @ExceptionHandler(ComplaintNotFoundException.class)
+    public ResponseEntity<ApiError> handleComplaintNotFound(ComplaintNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiError.of(HttpStatus.NOT_FOUND.value(), "No encontrado", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ComplaintAlreadyRespondedException.class)
+    public ResponseEntity<ApiError> handleComplaintAlreadyResponded(ComplaintAlreadyRespondedException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiError.of(HttpStatus.CONFLICT.value(), "Conflicto", ex.getMessage()));
+    }
+
+    @ExceptionHandler(MailDeliveryException.class)
+    public ResponseEntity<ApiError> handleMailDelivery(MailDeliveryException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ApiError.of(
+                        HttpStatus.BAD_GATEWAY.value(),
+                        "Correo no disponible",
+                        "No pudimos enviar el correo. La hoja sigue pendiente: intenta de nuevo."));
+    }
+
     @ExceptionHandler(CouponInUseException.class)
     public ResponseEntity<ApiError> handleCouponInUse(CouponInUseException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

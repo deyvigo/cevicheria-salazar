@@ -1,6 +1,7 @@
 package com.salazar.api.common.mail;
 
 import com.salazar.api.auth.PasswordResetProperties;
+import com.salazar.api.common.exception.MailDeliveryException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import java.time.Duration;
@@ -111,24 +112,43 @@ public class MailService {
         sendHtml(to, newLabel(mail) + " " + mail.code() + " - Cevichería Salazar", buildComplaintBody(mail, true), mail.code());
     }
 
+    // Unlike the other mails this one throws: the sheet is only marked as answered if the consumer got the answer
+    public void sendComplaintResponseEmail(ComplaintResponseMail mail) {
+        try {
+            deliver(mail.to(), "Respuesta a tu " + mail.typeLabel().toLowerCase() + " " + mail.code() + " - Cevichería Salazar", buildComplaintResponseBody(mail));
+        } catch (Exception ex) {
+            throw new MailDeliveryException("No se pudo enviar la respuesta de la hoja " + mail.code(), ex);
+        }
+    }
+
     private void sendHtml(String to, String subject, String body, String reference) {
         try {
-            JavaMailSender sender = mailSender.getIfAvailable();
-            if (sender == null) {
-                throw new IllegalStateException("SMTP no configurado (SMTP_HOST vacío)");
-            }
-            MimeMessage message = sender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
-            if (!from.isBlank()) {
-                helper.setFrom(from);
-            }
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(body, true);
-            sender.send(message);
+            deliver(to, subject, body);
         } catch (Exception ex) {
             log.error("No se pudo enviar el correo de la hoja de reclamación {}", reference, ex);
         }
+    }
+
+    private void deliver(String to, String subject, String body) throws MessagingException {
+        JavaMailSender sender = mailSender.getIfAvailable();
+        if (sender == null) {
+            throw new IllegalStateException("SMTP no configurado (SMTP_HOST vacío)");
+        }
+        MimeMessage message = sender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+        if (!from.isBlank()) {
+            helper.setFrom(from);
+        }
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setText(body, true);
+        sender.send(message);
+    }
+
+    String buildComplaintResponseBody(ComplaintResponseMail mail) {
+        String content = "<p style=\"margin:0;font-size:14px;line-height:20px;color:#1f2a33;\">"
+                + escape(mail.response()).replace("\r\n", "\n").replace("\n", "<br>") + "</p>";
+        return layout(mail.firstName(), "Recibimos tu " + mail.typeLabel().toLowerCase(), "Hoja " + mail.code(), content);
     }
 
     String buildComplaintBody(ComplaintMail mail, boolean forBusiness) {
