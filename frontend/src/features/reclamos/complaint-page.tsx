@@ -118,14 +118,14 @@ export function ComplaintPage() {
 
   if (complaint) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-6 py-8">
+      <main className="mx-auto w-full max-w-3xl px-6 py-6 md:py-8">
         <ComplaintReceipt complaint={complaint} />
       </main>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-8">
+    <main className="mx-auto w-full max-w-3xl px-6 py-6 md:py-8">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
         <div className="flex flex-col gap-2">
           <h1 className="font-display text-title-lg text-ink">Libro de Reclamaciones</h1>
@@ -250,7 +250,7 @@ export function ComplaintPage() {
         </p>
 
         <div>
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSubmitting} className="w-full md:w-auto">
             {isSubmitting ? 'Enviando…' : 'Enviar hoja'}
           </Button>
         </div>
