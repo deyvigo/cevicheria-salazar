@@ -23,7 +23,7 @@ describe('Footer', () => {
   });
 
   it('muestra cada dato definido y no deja filas vacías', () => {
-    const info: BusinessInfo = { ...BUSINESS_INFO, legalName: 'Salazar SAC', ruc: '20123456789', phone: '987 654 321', hours: 'Lun a Dom, 12:00 a 18:00' };
+    const info: BusinessInfo = { name: BUSINESS_INFO.name, about: BUSINESS_INFO.about, legalName: 'Salazar SAC', ruc: '20123456789', phone: '987 654 321', hours: 'Lun a Dom, 12:00 a 18:00' };
     render(<Footer info={info} />, { wrapper: MemoryRouter });
 
     const business = screen.getByRole('region', { name: 'Datos del negocio' });
