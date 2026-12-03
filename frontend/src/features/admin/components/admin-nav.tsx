@@ -52,6 +52,12 @@ const SECTION_ICONS: Record<(typeof ADMIN_SECTIONS)[number]['path'] | typeof ADM
       <path d="M9 4h6v3H9zM9 12h6M9 16h6" />
     </>
   ),
+  reclamos: (
+    <>
+      <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V5Z" />
+      <path d="M12 7v4M12 14h.01" />
+    </>
+  ),
   cupones: (
     <>
       <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z" />

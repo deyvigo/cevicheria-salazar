@@ -2,6 +2,7 @@ package com.salazar.api.common.mail;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -14,6 +15,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import com.salazar.api.common.exception.MailDeliveryException;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -246,6 +248,46 @@ class MailServiceTest {
                 "DNI 12345678", "987654321", "a@b.c", null, null, "Atención", null, "Demora", "Disculpas");
 
         assertThat(service().buildComplaintBody(queja, true)).contains("Nueva queja recibida");
+    }
+
+    @Test
+    void complaintResponseShowsTheAnswerWithLineBreaksAndEscapesIt() {
+        ComplaintResponseMail mail = new ComplaintResponseMail(
+                "maria@correo.com", "María", "HR-2026-000123", "Reclamo", "Te devolvemos S/ 32.50.\nGracias <b>por avisar</b>.");
+
+        String body = service().buildComplaintResponseBody(mail);
+
+        assertThat(body)
+                .contains("Cevichería Salazar", "Hola María", "Recibimos tu reclamo", "Hoja HR-2026-000123")
+                .contains("Te devolvemos S/ 32.50.<br>Gracias &lt;b&gt;por avisar&lt;/b&gt;.")
+                .doesNotContain("<b>por avisar", "Nuestra respuesta");
+    }
+
+    @Test
+    void complaintResponseIsSentWithTheSheetCodeInTheSubject() throws Exception {
+        JavaMailSender sender = mock(JavaMailSender.class);
+        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
+        when(sender.createMimeMessage()).thenReturn(message);
+        when(provider.getIfAvailable()).thenReturn(sender);
+
+        service().sendComplaintResponseEmail(new ComplaintResponseMail("maria@correo.com", "María", "HR-2026-000123", "Queja", "Listo"));
+
+        assertThat(message.getSubject()).isEqualTo("Respuesta a tu queja HR-2026-000123 - Cevichería Salazar");
+        assertThat(message.getAllRecipients()[0].toString()).isEqualTo("maria@correo.com");
+    }
+
+    @Test
+    void complaintResponseFailsLoudlyWhenTheMailCannotBeSent() {
+        ComplaintResponseMail mail = new ComplaintResponseMail("maria@correo.com", "María", "HR-2026-000123", "Reclamo", "Listo");
+
+        when(provider.getIfAvailable()).thenReturn(null);
+        assertThatThrownBy(() -> service().sendComplaintResponseEmail(mail)).isInstanceOf(MailDeliveryException.class);
+
+        JavaMailSender sender = mock(JavaMailSender.class);
+        when(sender.createMimeMessage()).thenReturn(new MimeMessage(Session.getInstance(new Properties())));
+        org.mockito.Mockito.doThrow(new MailSendException("smtp caído")).when(sender).send(any(MimeMessage.class));
+        when(provider.getIfAvailable()).thenReturn(sender);
+        assertThatThrownBy(() -> service().sendComplaintResponseEmail(mail)).isInstanceOf(MailDeliveryException.class);
     }
 
     @Test
