@@ -108,7 +108,7 @@ public class MailService {
     }
 
     public void sendComplaintNoticeEmail(String to, ComplaintMail mail) {
-        sendHtml(to, "Nuevo " + mail.typeLabel().toLowerCase() + " " + mail.code() + " - Cevichería Salazar", buildComplaintBody(mail, true), mail.code());
+        sendHtml(to, newLabel(mail) + " " + mail.code() + " - Cevichería Salazar", buildComplaintBody(mail, true), mail.code());
     }
 
     private void sendHtml(String to, String subject, String body, String reference) {
@@ -166,9 +166,14 @@ public class MailService {
                 + complaintText("Detalle", mail.detail())
                 + complaintText("Pedido del consumidor", mail.request());
         String title = forBusiness
-                ? "Nuevo " + mail.typeLabel().toLowerCase() + " recibido"
+                ? newLabel(mail) + ("Queja".equals(mail.typeLabel()) ? " recibida" : " recibido")
                 : "Hemos registrado tu " + mail.typeLabel().toLowerCase();
         return layout(forBusiness ? "equipo" : mail.firstName(), title, "Hoja " + mail.code(), content);
+    }
+
+    // "reclamo" is masculine and "queja" feminine
+    private static String newLabel(ComplaintMail mail) {
+        return ("Queja".equals(mail.typeLabel()) ? "Nueva " : "Nuevo ") + mail.typeLabel().toLowerCase();
     }
 
     private static String complaintText(String heading, String text) {

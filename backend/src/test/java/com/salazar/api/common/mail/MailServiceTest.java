@@ -240,6 +240,15 @@ class MailServiceTest {
     }
 
     @Test
+    void complaintNoticeAgreesInGenderWithTheType() {
+        ComplaintMail queja = new ComplaintMail(
+                "a@b.c", "Ana", "HR-2026-000001", "7 nov 2026, 14:30", "Queja", "Cevichería Salazar", "", "", "", "Ana Pérez",
+                "DNI 12345678", "987654321", "a@b.c", null, null, "Atención", null, "Demora", "Disculpas");
+
+        assertThat(service().buildComplaintBody(queja, true)).contains("Nueva queja recibida");
+    }
+
+    @Test
     void complaintBodyEscapesEverythingTheConsumerWrote() {
         String body = service().buildComplaintBody(complaint("<script>alert(1)</script>", null, null), false);
 
