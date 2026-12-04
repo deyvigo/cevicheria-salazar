@@ -6,6 +6,9 @@ import '@/styles/global.css';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider } from '@/context/auth-context';
 import { router } from '@/router';
+import { trackScrollPositions } from '@/lib/back-scroll';
+
+trackScrollPositions(router);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

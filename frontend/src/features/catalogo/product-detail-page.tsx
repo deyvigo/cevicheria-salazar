@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useCallback } from 'react';
+import { useCallback, useLayoutEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams, useViewTransitionState } from 'react-router-dom';
 import { ProductPurchase } from '@/features/carrito/components/product-purchase';
 import { AvailabilityBadge } from '@/features/catalogo/components/availability-badge';
@@ -25,6 +25,11 @@ export function ProductDetailPage() {
   const focusHeading = useCallback((element: HTMLHeadingElement | null) => {
     element?.focus({ preventScroll: true });
   }, []);
+
+  // Instant and before paint: the router keeps the menu's scroll, and the view transition snapshots the new page right away
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [location.key]);
 
   const navigate = useNavigate();
   const from = (location.state as { from?: string } | null)?.from;
