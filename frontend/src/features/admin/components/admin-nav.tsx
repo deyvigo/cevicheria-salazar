@@ -67,6 +67,13 @@ const SECTION_ICONS: Record<(typeof ADMIN_SECTIONS)[number]['path'] | typeof ADM
     </>
   ),
   reportes: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
+  carrusel: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.5" />
+      <path d="m21 15-5-5-8 9" />
+    </>
+  ),
   'datos-del-negocio': (
     <>
       <path d="M3 9 5 4h14l2 5" />

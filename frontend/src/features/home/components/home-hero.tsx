@@ -1,12 +1,18 @@
 import { useId, type FocusEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClassName } from '@/components/button-class-name';
-import { HERO_INTERVAL_MS, HERO_SLIDES } from '@/features/home/hero-slides';
 import { useCarousel } from '@/features/home/use-carousel';
+import { useHeroSlides } from '@/features/home/use-hero-slides';
+
+const HERO_INTERVAL_MS = 6000;
 
 export function HomeHero() {
   const titleId = useId();
-  const { index, paused, reducedMotion, goTo, togglePaused, hold } = useCarousel(HERO_SLIDES.length, HERO_INTERVAL_MS);
+  const slides = useHeroSlides();
+  const carousel = useCarousel(slides.length, HERO_INTERVAL_MS);
+  const { paused, reducedMotion, goTo, togglePaused, hold } = carousel;
+  // The list can shrink after the admin removes photos while the page stays open
+  const index = slides.length > 0 ? carousel.index % slides.length : 0;
 
   function leaveFocus(event: FocusEvent<HTMLElement>) {
     if (!event.currentTarget.contains(event.relatedTarget)) hold(false);
@@ -22,11 +28,11 @@ export function HomeHero() {
       onBlur={leaveFocus}
     >
       <div className="absolute inset-0 -z-10" aria-hidden="true">
-        {HERO_SLIDES.map((slide, slideIndex) => (
+        {slides.map((slide, slideIndex) => (
           <img
-            key={slide.large}
-            src={slide.large}
-            srcSet={`${slide.small} 1200w, ${slide.large} 2000w`}
+            key={slide.id}
+            src={slide.largeUrl}
+            srcSet={`${slide.smallUrl} 1200w, ${slide.largeUrl} 2000w`}
             sizes="100vw"
             alt=""
             loading={slideIndex === 0 ? 'eager' : 'lazy'}
@@ -52,33 +58,35 @@ export function HomeHero() {
         </Link>
       </div>
 
-      <div className="absolute right-0 bottom-4 left-0 mx-auto flex w-full max-w-6xl items-center gap-2 px-6">
-        {HERO_SLIDES.map((slide, slideIndex) => (
-          <button
-            key={slide.large}
-            type="button"
-            onClick={() => goTo(slideIndex)}
-            aria-label={`Ver foto ${slideIndex + 1} de ${HERO_SLIDES.length}`}
-            aria-current={slideIndex === index ? 'true' : undefined}
-            className="flex h-8 items-center rounded-full px-1 focus-visible:shadow-focus focus-visible:outline-none"
-          >
-            <span
-              className={`block h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${
-                slideIndex === index ? 'w-6 bg-surface' : 'w-2 bg-surface/50 hover:bg-surface/80'
-              }`}
-            />
-          </button>
-        ))}
-        {reducedMotion ? null : (
-          <button
-            type="button"
-            onClick={togglePaused}
-            className="ml-2 min-h-8 rounded-md px-2 text-caption text-surface underline-offset-2 hover:underline focus-visible:shadow-focus focus-visible:outline-none"
-          >
-            {paused ? 'Reanudar fotos' : 'Pausar fotos'}
-          </button>
-        )}
-      </div>
+      {slides.length > 1 ? (
+        <div className="absolute right-0 bottom-4 left-0 mx-auto flex w-full max-w-6xl items-center gap-2 px-6">
+          {slides.map((slide, slideIndex) => (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => goTo(slideIndex)}
+              aria-label={`Ver foto ${slideIndex + 1} de ${slides.length}`}
+              aria-current={slideIndex === index ? 'true' : undefined}
+              className="flex h-8 items-center rounded-full px-1 focus-visible:shadow-focus focus-visible:outline-none"
+            >
+              <span
+                className={`block h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                  slideIndex === index ? 'w-6 bg-surface' : 'w-2 bg-surface/50 hover:bg-surface/80'
+                }`}
+              />
+            </button>
+          ))}
+          {reducedMotion ? null : (
+            <button
+              type="button"
+              onClick={togglePaused}
+              className="ml-2 min-h-8 rounded-md px-2 text-caption text-surface underline-offset-2 hover:underline focus-visible:shadow-focus focus-visible:outline-none"
+            >
+              {paused ? 'Reanudar fotos' : 'Pausar fotos'}
+            </button>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }

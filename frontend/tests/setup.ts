@@ -10,3 +10,6 @@ vi.mock('@/lib/business-api', () => ({
     Promise.resolve({ about: null, legalName: null, ruc: null, address: null, phone: null, hours: null }),
   ),
 }));
+
+// Every home page render loads the carousel photos; tests that care override this
+vi.mock('@/features/home/hero-api', () => ({ getHeroSlides: vi.fn(() => Promise.resolve([])) }));

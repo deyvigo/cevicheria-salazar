@@ -28,6 +28,15 @@ afterEach(() => {
 });
 
 describe('optimizeImage', () => {
+  it('acepta otro ancho máximo, como los 2000 px del carrusel', async () => {
+    const bitmap = fakeBitmap(3000, 2000);
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(bitmap));
+
+    await optimizeImage(original(), 2000);
+
+    expect(canvasSize).toEqual({ width: 2000, height: 1333 });
+  });
+
   it('reduce una foto ancha a 1200 px conservando la proporción y la devuelve como WebP', async () => {
     const bitmap = fakeBitmap(3000, 2000);
     vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(bitmap));
