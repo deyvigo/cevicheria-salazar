@@ -34,16 +34,18 @@ export function MyInformationPage() {
 
       <Card className="flex flex-col gap-4">
         <h2 className="font-display text-ink text-title-sm">Datos personales</h2>
-        <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-body">
+        <dl className="flex flex-col gap-3 text-body sm:grid sm:grid-cols-[8rem_1fr] sm:gap-x-4 sm:gap-y-2">
           {details.map(([label, value]) => (
-            <div key={label} className="contents">
+            <div key={label} className="flex flex-col gap-0.5 sm:contents">
               <dt className="font-bold text-ink-muted">{label}</dt>
               <dd className="min-w-0 break-words text-ink">{value}</dd>
             </div>
           ))}
         </dl>
         <div>
-          <Button onClick={() => setOpenDialog('profile')}>Editar datos</Button>
+          <Button className="w-full sm:w-auto" onClick={() => setOpenDialog('profile')}>
+            Editar datos
+          </Button>
         </div>
       </Card>
 
@@ -55,7 +57,7 @@ export function MyInformationPage() {
             : 'Tu cuenta entra con Google. Crea una contraseña para poder entrar también con tu correo.'}
         </p>
         <div>
-          <Button onClick={() => setOpenDialog('password')}>
+          <Button className="w-full sm:w-auto" onClick={() => setOpenDialog('password')}>
             {user.hasPassword ? 'Cambiar contraseña' : 'Crear contraseña'}
           </Button>
         </div>
