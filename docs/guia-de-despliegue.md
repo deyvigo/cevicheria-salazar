@@ -105,6 +105,7 @@ APP_BUSINESS_ADDRESS="<dirección>"
 
 Notas:
 
+- El carrusel de la página de inicio empieza sin fotos en producción: hay que subir las primeras desde el panel, en **Carrusel de inicio** (HU-64). Mientras tanto, el hero se ve con su fondo oscuro, el título y el acceso a la carta.
 - Los datos del negocio (pie de página y Hoja de Reclamación) y el correo que recibe el aviso de cada hoja del Libro de Reclamaciones se editan en el panel, en **Datos del negocio** (HU-63). `APP_COMPLAINTS_EMAIL` y `APP_BUSINESS_*` solo se usan mientras esa sección no se haya guardado nunca (los valores con espacios van entre comillas dobles); después ya no tienen efecto. Sin correo, las hojas se guardan y el consumidor recibe su copia, pero el negocio no recibe el aviso. La API limita los envíos por IP usando `X-Forwarded-For` de Traefik (`server.forward-headers-strategy: native`).
 
 - `COMPOSE_FILE` hace que `docker compose` combine la base con el override de Traefik sin repetir `-f docker-compose.prod.yml -f docker-compose.traefik.yml` en cada comando. `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER` solo los usa ese override.
@@ -157,7 +158,7 @@ El workflow `.github/workflows/infra-images.yml` construye tres imágenes peque�
 |---|---|---|
 | `ghcr.io/deyvigo/cevicheria-salazar/garage-init` | `docker/garage/init/` | Inicializa Garage al arrancar |
 | `ghcr.io/deyvigo/cevicheria-salazar/postgis` | `docker/postgres/` | PostgreSQL 16 con PostGIS (la oficial no publica arm64, y el servidor ya no la compila) |
-| `ghcr.io/deyvigo/cevicheria-salazar/seed-images` | `seed-images/` | Fotos de ejemplo y su sincronización con Garage (solo demo) |
+| `ghcr.io/deyvigo/cevicheria-salazar/seed-images` | `seed-images/` | Fotos de ejemplo (platos y carrusel) y su sincronización con Garage (solo demo) |
 
 Igual que con la API, la primera vez cada paquete queda privado: hacerlos públicos en **Packages > (paquete) > Package settings > Change visibility**.
 
@@ -166,7 +167,7 @@ Igual que con la API, la primera vez cada paquete queda privado: hacerlos públi
 Un servidor de prueba usa las mismas imágenes y suma el override `docker-compose.demo.yml`, que:
 
 - activa el perfil `demo` de la API (`SPRING_PROFILES_ACTIVE=prod,demo`): conserva la configuración de producción y solo agrega los datos de ejemplo (platos, zonas de delivery y cupones de `db/dev`);
-- levanta `seed-images`, que espera a `garage-init` y sube las fotos de `seed-images/products/` al bucket (`s3 sync --size-only`, sin borrar lo que se haya subido desde `/admin`).
+- levanta `seed-images`, que espera a `garage-init` y sube las fotos de `seed-images/products/` y `seed-images/hero/` (carrusel de inicio) al bucket (`s3 sync --size-only`, sin borrar lo que se haya subido desde `/admin`).
 
 En el `.env` del servidor de prueba:
 
