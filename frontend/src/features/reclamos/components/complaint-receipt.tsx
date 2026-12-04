@@ -1,7 +1,7 @@
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import type { Complaint } from '@/features/reclamos/complaints-api';
-import { BUSINESS_INFO } from '@/lib/business-info';
+import { useBusinessInfo } from '@/lib/use-business-info';
 
 const DOCUMENT_LABEL = { DNI: 'DNI', CE: 'Carné de extranjería', PASAPORTE: 'Pasaporte' } as const;
 
@@ -12,10 +12,11 @@ function formatDate(iso: string) {
 }
 
 export function ComplaintReceipt({ complaint }: { complaint: Complaint }) {
+  const business = useBusinessInfo();
   const rows: [string, string | null][] = [
-    ['Proveedor', BUSINESS_INFO.legalName ?? BUSINESS_INFO.name],
-    ['RUC', BUSINESS_INFO.ruc ?? null],
-    ['Dirección', BUSINESS_INFO.address ?? null],
+    ['Proveedor', business.legalName ?? business.name],
+    ['RUC', business.ruc ?? null],
+    ['Dirección', business.address ?? null],
     ['Fecha', formatDate(complaint.createdAt)],
     ['Tipo', complaint.type === 'RECLAMO' ? 'Reclamo' : 'Queja'],
     ['Consumidor', `${complaint.firstName} ${complaint.lastName}`],

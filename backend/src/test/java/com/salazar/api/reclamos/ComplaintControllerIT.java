@@ -40,7 +40,7 @@ import org.springframework.test.web.servlet.ResultActions;
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @WithTestSecrets
-@TestPropertySource(properties = "app.complaints.notify-email=negocio@cevicheria.pe")
+@TestPropertySource(properties = "app.business.complaints-email=negocio@cevicheria.pe")
 class ComplaintControllerIT {
     private static final String CODE = "HR-\\d{4}-\\d{6}";
 

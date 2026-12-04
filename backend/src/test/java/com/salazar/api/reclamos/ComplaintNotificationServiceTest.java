@@ -10,11 +10,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.salazar.api.common.config.BusinessProperties;
 import com.salazar.api.common.mail.ComplaintMail;
 import com.salazar.api.common.mail.MailService;
+import com.salazar.api.negocio.BusinessDetails;
+import com.salazar.api.negocio.BusinessSettingsService;
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,11 +25,13 @@ import org.springframework.test.util.ReflectionTestUtils;
 class ComplaintNotificationServiceTest {
     private final ComplaintRepository complaints = mock(ComplaintRepository.class);
     private final MailService mail = mock(MailService.class);
-    private final BusinessProperties business = new BusinessProperties("Salazar SAC", "20123456789", "Av. Ejemplo 123");
+    private final BusinessSettingsService businessSettings = mock(BusinessSettingsService.class);
 
     private ComplaintNotificationService service(String notifyEmail) {
-        return new ComplaintNotificationService(
-                complaints, new ComplaintProperties(notifyEmail, 5, Duration.ofHours(1)), business, mail);
+        when(businessSettings.current())
+                .thenReturn(new BusinessDetails(
+                        null, "Salazar SAC", "20123456789", "Av. Ejemplo 123", null, null, notifyEmail));
+        return new ComplaintNotificationService(complaints, businessSettings, mail);
     }
 
     private Complaint complaint(boolean minor) {
@@ -94,7 +96,7 @@ class ComplaintNotificationServiceTest {
     void withoutANoticeAddressOnlyTheCopyIsSent() {
         when(complaints.findById(7L)).thenReturn(Optional.of(complaint(false)));
 
-        service("").notifyRegistered(7L);
+        service(null).notifyRegistered(7L);
 
         verify(mail).sendComplaintCopyEmail(any());
         verify(mail, never()).sendComplaintNoticeEmail(anyString(), any());
@@ -108,6 +110,20 @@ class ComplaintNotificationServiceTest {
         service("negocio@cevicheria.pe").notifyRegistered(7L);
 
         verify(mail).sendComplaintNoticeEmail(eq("negocio@cevicheria.pe"), any(ComplaintMail.class));
+    }
+
+    @Test
+    void withoutLegalDataTheMailGetsEmptyFieldsInsteadOfNull() {
+        when(complaints.findById(7L)).thenReturn(Optional.of(complaint(false)));
+        when(businessSettings.current()).thenReturn(new BusinessDetails(null, null, null, null, null, null, null));
+
+        new ComplaintNotificationService(complaints, businessSettings, mail).notifyRegistered(7L);
+
+        ArgumentCaptor<ComplaintMail> copy = ArgumentCaptor.forClass(ComplaintMail.class);
+        verify(mail).sendComplaintCopyEmail(copy.capture());
+        assertThat(copy.getValue().legalName()).isEmpty();
+        assertThat(copy.getValue().ruc()).isEmpty();
+        assertThat(copy.getValue().address()).isEmpty();
     }
 
     @Test

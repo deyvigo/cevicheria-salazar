@@ -6,6 +6,7 @@ export const ADMIN_SECTIONS = [
   { path: 'cupones', label: 'Cupones' },
   { path: 'reclamos', label: 'Reclamos' },
   { path: 'reportes', label: 'Reportes' },
+  { path: 'datos-del-negocio', label: 'Datos del negocio' },
 ] as const;
 
 export const ADMIN_ACCOUNT_SECTION = { path: 'mi-informacion', label: 'Mi información' } as const;

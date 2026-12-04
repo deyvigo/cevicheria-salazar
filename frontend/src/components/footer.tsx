@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BUSINESS_INFO, type BusinessInfo } from '@/lib/business-info';
+import type { BusinessInfo } from '@/lib/business-info';
+import { useBusinessInfo } from '@/lib/use-business-info';
 
 interface FooterProps {
   info?: BusinessInfo;
 }
 
-export function Footer({ info = BUSINESS_INFO }: FooterProps) {
+export function Footer({ info: given }: FooterProps) {
+  const loaded = useBusinessInfo();
+  const info = given ?? loaded;
   const [year] = useState(() => new Date().getFullYear());
   const details = [
     { label: 'Razón social', value: info.legalName },
