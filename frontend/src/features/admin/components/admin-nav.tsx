@@ -67,6 +67,13 @@ const SECTION_ICONS: Record<(typeof ADMIN_SECTIONS)[number]['path'] | typeof ADM
     </>
   ),
   reportes: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
+  'datos-del-negocio': (
+    <>
+      <path d="M3 9 5 4h14l2 5" />
+      <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+      <path d="M5 12v8h14v-8M10 20v-5h4v5" />
+    </>
+  ),
   'mi-informacion': PERSON_ICON_PATHS,
 };
 

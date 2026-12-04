@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryWrapper } from '@tests/utils/query-wrapper';
 import { ComplaintPage } from '@/features/reclamos/complaint-page';
 import { createComplaint, type Complaint } from '@/features/reclamos/complaints-api';
+import * as businessApi from '@/lib/business-api';
 
 let mockUser: { firstName: string; lastName: string; phone: string; email: string } | null = null;
 vi.mock('@/context/auth-context', () => ({ useAuth: () => ({ user: mockUser, isLoading: false }) }));
@@ -127,6 +128,28 @@ describe('ComplaintPage', () => {
     expect(payload.submissionId).toMatch(/^[0-9a-f-]{36}$/);
     expect(payload.guardianName).toBeUndefined();
     expect(payload.orderCode).toBeUndefined();
+  });
+
+  it('la constancia identifica al proveedor con los datos del negocio', async () => {
+    vi.mocked(businessApi.getBusinessInfo).mockResolvedValue({
+      about: null,
+      legalName: 'Cevichería Salazar SAC',
+      ruc: '20123456789',
+      address: 'Jr. Pamplona 123',
+      phone: null,
+      hours: null,
+    });
+    vi.mocked(createComplaint).mockResolvedValue(saved);
+    const user = userEvent.setup();
+    renderPage();
+
+    await fillRequired(user);
+    await user.click(screen.getByLabelText('Declaro que la información entregada es verdadera.'));
+    await user.click(screen.getByRole('button', { name: 'Enviar hoja' }));
+
+    expect(await screen.findByText('Cevichería Salazar SAC')).toBeInTheDocument();
+    expect(screen.getByText('20123456789')).toBeInTheDocument();
+    expect(screen.getByText('Jr. Pamplona 123')).toBeInTheDocument();
   });
 
   it('muestra el error del servidor en su campo y conserva lo escrito', async () => {

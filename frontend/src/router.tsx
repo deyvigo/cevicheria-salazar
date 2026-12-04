@@ -1,5 +1,6 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { Layout } from '@/components/layout';
+import { AdminBusinessPage } from '@/features/admin/admin-business-page';
 import { AdminCategoriesPage } from '@/features/admin/admin-categories-page';
 import { AdminComplaintsPage } from '@/features/admin/admin-complaints-page';
 import { AdminCouponsPage } from '@/features/admin/admin-coupons-page';
@@ -103,7 +104,8 @@ export const router = createBrowserRouter([
           { path: 'cupones', element: <AdminCouponsPage /> },
           { path: 'reclamos', element: <AdminComplaintsPage /> },
           { path: 'reportes', element: <AdminReportsPage /> },
-          ...ADMIN_SECTIONS.filter((section) => !['categorias', 'platos', 'zonas-delivery', 'pedidos', 'cupones', 'reclamos', 'reportes'].includes(section.path)).map((section) => ({
+          { path: 'datos-del-negocio', element: <AdminBusinessPage /> },
+          ...ADMIN_SECTIONS.filter((section) => !['categorias', 'platos', 'zonas-delivery', 'pedidos', 'cupones', 'reclamos', 'reportes', 'datos-del-negocio'].includes(section.path)).map((section) => ({
             path: section.path,
             element: <AdminSectionPage title={section.label} />,
           })),
