@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Layout } from '@/components/layout';
 import { AuthProvider, type AuthUser } from '@/context/auth-context';
 import * as authApi from '@/features/auth/auth-api';
@@ -14,9 +14,9 @@ import * as orderApi from '@/features/perfil/order-api';
 import { OrderDetailPage } from '@/features/perfil/order-detail-page';
 import { MyInformationPage } from '@/features/perfil/my-information-page';
 import { ProfileGuard } from '@/features/perfil/profile-guard';
+import { ProfileIndex } from '@/features/perfil/profile-index';
 import { ProfileLayout } from '@/features/perfil/profile-layout';
 import { ProfileNotFound } from '@/features/perfil/profile-not-found';
-import { Navigate } from 'react-router-dom';
 
 vi.mock('@/features/auth/auth-api');
 vi.mock('@/features/perfil/address-api');
@@ -46,7 +46,7 @@ function renderAt(path: string) {
               {
                 element: <ProfileLayout />,
                 children: [
-                  { index: true, element: <Navigate to="/perfil/mi-informacion" replace /> },
+                  { index: true, element: <ProfileIndex /> },
                   { path: 'mi-informacion', element: <MyInformationPage /> },
                   { path: 'mis-direcciones', element: <MyAddressesPage /> },
                   { path: 'mis-pedidos', element: <MyOrdersPage /> },
@@ -209,5 +209,116 @@ describe('Perfil', () => {
 
     await screen.findByText('Pagina de inicio');
     expect(router.state.location.pathname).toBe('/');
+  });
+
+  describe('en móvil', () => {
+    let listeners: Array<() => void> = [];
+    let wide = false;
+
+    beforeEach(() => {
+      wide = false;
+      listeners = [];
+      vi.stubGlobal('matchMedia', () => ({
+        get matches() {
+          return wide;
+        },
+        addEventListener: (_: string, notify: () => void) => listeners.push(notify),
+        removeEventListener: vi.fn(),
+      }));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('/perfil muestra Mi cuenta con saludo, correo y las tres secciones', async () => {
+      vi.mocked(authApi.me).mockResolvedValue(maria);
+      const router = renderAt('/perfil');
+
+      expect(await screen.findByRole('heading', { name: 'Hola, María' })).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/perfil');
+      expect(screen.getByText('maria@correo.com')).toBeInTheDocument();
+      const links = within(screen.getByRole('navigation', { name: 'Mi cuenta' })).getAllByRole('link');
+      expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+        ['Mi información', '/perfil/mi-informacion'],
+        ['Mis direcciones', '/perfil/mis-direcciones'],
+        ['Mis pedidos', '/perfil/mis-pedidos'],
+      ]);
+      expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Volver' })).not.toBeInTheDocument();
+    });
+
+    it('abre una sección desde arriba y su "Volver" regresa a Mi cuenta', async () => {
+      const user = userEvent.setup();
+      vi.mocked(authApi.me).mockResolvedValue(maria);
+      vi.mocked(addressApi.listAddresses).mockResolvedValue([]);
+      const scrollTo = vi.spyOn(window, 'scrollTo');
+      renderAt('/perfil');
+
+      await user.click(
+        within(await screen.findByRole('navigation', { name: 'Mi cuenta' })).getByRole('link', {
+          name: 'Mis direcciones',
+        }),
+      );
+
+      expect(await screen.findByRole('heading', { name: 'Mis direcciones' })).toBeInTheDocument();
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+      await user.click(screen.getByRole('link', { name: 'Volver' }));
+      expect(await screen.findByRole('heading', { name: 'Hola, María' })).toBeInTheDocument();
+      scrollTo.mockRestore();
+    });
+
+    it('cerrar sesión desde Mi cuenta lleva al inicio', async () => {
+      const user = userEvent.setup();
+      vi.mocked(authApi.me).mockResolvedValue(maria);
+      vi.mocked(authApi.logout).mockResolvedValue();
+      const router = renderAt('/perfil');
+
+      await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
+
+      await screen.findByText('Pagina de inicio');
+      expect(router.state.location.pathname).toBe('/');
+    });
+
+    it('si no se pudo cerrar la sesión avisa y se queda en Mi cuenta', async () => {
+      const user = userEvent.setup();
+      vi.mocked(authApi.me).mockResolvedValue(maria);
+      vi.mocked(authApi.logout).mockRejectedValue(new Error('network'));
+      const router = renderAt('/perfil');
+
+      await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
+
+      expect(await screen.findByText('No pudimos cerrar tu sesión')).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/perfil');
+    });
+
+    it('una ruta inexistente del perfil también ofrece "Volver" a Mi cuenta', async () => {
+      vi.mocked(authApi.me).mockResolvedValue(maria);
+      renderAt('/perfil/otra');
+
+      await screen.findByRole('heading', { name: 'Página no encontrada' });
+      expect(screen.getByRole('link', { name: 'Volver' })).toHaveAttribute('href', '/perfil');
+    });
+
+    it('el detalle de un pedido no agrega un segundo "Volver"', async () => {
+      vi.mocked(authApi.me).mockResolvedValue(maria);
+      vi.mocked(checkoutApi.getOrder).mockRejectedValue(new Error('network'));
+      renderAt('/perfil/mis-pedidos/7');
+
+      expect(await screen.findByRole('link', { name: 'Volver a mis pedidos' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Volver' })).not.toBeInTheDocument();
+    });
+
+    it('al agrandar la pantalla en Mi cuenta pasa a Mi información', async () => {
+      vi.mocked(authApi.me).mockResolvedValue(maria);
+      const router = renderAt('/perfil');
+      await screen.findByRole('heading', { name: 'Hola, María' });
+
+      wide = true;
+      act(() => listeners.forEach((notify) => notify()));
+
+      expect(await screen.findByRole('heading', { name: 'Mi información' })).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/perfil/mi-informacion');
+    });
   });
 });

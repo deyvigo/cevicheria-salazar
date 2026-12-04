@@ -30,8 +30,8 @@ import { MyOrdersPage } from '@/features/perfil/my-orders-page';
 import { OrderDetailPage } from '@/features/perfil/order-detail-page';
 import { ComplaintPage } from '@/features/reclamos/complaint-page';
 import { MyInformationPage } from '@/features/perfil/my-information-page';
-import { PROFILE_SECTIONS } from '@/features/perfil/profile-sections';
 import { ProfileGuard } from '@/features/perfil/profile-guard';
+import { ProfileIndex } from '@/features/perfil/profile-index';
 import { ProfileLayout } from '@/features/perfil/profile-layout';
 import { ProfileNotFound } from '@/features/perfil/profile-not-found';
 
@@ -76,7 +76,7 @@ export const router = createBrowserRouter([
           {
             element: <ProfileLayout />,
             children: [
-              { index: true, element: <Navigate to={`/perfil/${PROFILE_SECTIONS[0].path}`} replace /> },
+              { index: true, element: <ProfileIndex /> },
               { path: 'mi-informacion', element: <MyInformationPage /> },
               { path: 'mis-direcciones', element: <MyAddressesPage /> },
               { path: 'mis-pedidos', element: <MyOrdersPage /> },
