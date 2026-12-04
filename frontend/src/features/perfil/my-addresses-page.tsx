@@ -55,7 +55,7 @@ export function MyAddressesPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-ink text-title-lg">Mis direcciones</h1>
         {addresses && addresses.length > 0 ? (
-          <Button onClick={() => openForm()} disabled={full}>
+          <Button className="w-full sm:w-auto" onClick={() => openForm()} disabled={full}>
             Agregar dirección
           </Button>
         ) : null}
@@ -81,7 +81,9 @@ export function MyAddressesPage() {
       {addresses && addresses.length === 0 ? (
         <div className="flex flex-col items-start gap-4">
           <p className="text-body text-ink-muted">Aún no tienes direcciones guardadas</p>
-          <Button onClick={() => openForm()}>Agregar dirección</Button>
+          <Button className="w-full sm:w-auto" onClick={() => openForm()}>
+            Agregar dirección
+          </Button>
         </div>
       ) : null}
 
