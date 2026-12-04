@@ -97,7 +97,7 @@ export function OrderDetailPage() {
 
       {data.deliveryStatus === 'PENDIENTE' ? (
         <div>
-          <Button variant="outline" onClick={() => setCancelling(true)}>
+          <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCancelling(true)}>
             Cancelar pedido
           </Button>
         </div>

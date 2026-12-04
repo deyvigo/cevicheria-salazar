@@ -36,4 +36,12 @@ describe('Pagination', () => {
     expect(onPageChange).toHaveBeenNthCalledWith(1, 3);
     expect(onPageChange).toHaveBeenNthCalledWith(2, 2);
   });
+
+  it('indica la posición en texto para el móvil, donde se ocultan los números', () => {
+    render(<Pagination page={4} totalPages={9} onPageChange={vi.fn()} />);
+
+    expect(screen.getByText('Página 4 de 9')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Anterior' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Siguiente' })).toBeEnabled();
+  });
 });
