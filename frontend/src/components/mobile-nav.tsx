@@ -114,6 +114,10 @@ export function MobileNav() {
 
         {isLoading ? (
           <div className={ITEM} aria-hidden="true" />
+        ) : user?.role === 'CLIENTE' ? (
+          <Item to="/perfil" label="Cuenta" onNavigate={goingTo}>
+            <UserIcon className="h-6 w-6" />
+          </Item>
         ) : user ? (
           <div ref={containerRef} className="relative flex flex-1">
             <button
@@ -133,20 +137,9 @@ export function MobileNav() {
                 className="absolute right-2 bottom-full z-10 mb-2 min-w-56 rounded-lg border border-border bg-surface p-2 shadow-md"
               >
                 <p className="px-4 py-2 text-label text-ink-muted">{user.firstName}</p>
-                {user.role === 'ADMINISTRADOR' ? (
-                  <Link to="/admin" role="menuitem" onClick={goingTo} className={MENU_ITEM}>
-                    Panel de administración
-                  </Link>
-                ) : (
-                  <>
-                    <Link to="/perfil" role="menuitem" onClick={goingTo} className={MENU_ITEM}>
-                      Mi perfil
-                    </Link>
-                    <Link to="/perfil/mis-pedidos" role="menuitem" onClick={goingTo} className={MENU_ITEM}>
-                      Mis pedidos
-                    </Link>
-                  </>
-                )}
+                <Link to="/admin" role="menuitem" onClick={goingTo} className={MENU_ITEM}>
+                  Panel de administración
+                </Link>
                 <button
                   type="button"
                   role="menuitem"

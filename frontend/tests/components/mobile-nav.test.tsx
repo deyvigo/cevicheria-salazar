@@ -77,15 +77,23 @@ describe('MobileNav', () => {
     expect(screen.getByTestId('login-from')).toHaveTextContent('"from":"/menu?q=ceviche"');
   });
 
-  it('abre el menú de la cuenta de un cliente y cierra la sesión', async () => {
-    const user = userEvent.setup();
+  it('lleva a un cliente a Mi cuenta y marca la pestaña en todo el perfil', async () => {
     vi.mocked(authApi.me).mockResolvedValue(maria);
+    renderNav('/perfil/mis-pedidos/7');
+
+    const account = await screen.findByRole('link', { name: 'Cuenta' });
+    expect(account).toHaveAttribute('href', '/perfil');
+    expect(account).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('button', { name: 'Cuenta' })).not.toBeInTheDocument();
+  });
+
+  it('el administrador conserva el menú y cierra la sesión desde él', async () => {
+    const user = userEvent.setup();
+    vi.mocked(authApi.me).mockResolvedValue({ ...maria, role: 'ADMINISTRADOR' });
     vi.mocked(authApi.logout).mockResolvedValue();
     renderNav();
 
     await user.click(await screen.findByRole('button', { name: 'Cuenta' }));
-    expect(screen.getByRole('menuitem', { name: 'Mi perfil' })).toHaveAttribute('href', '/perfil');
-    expect(screen.getByRole('menuitem', { name: 'Mis pedidos' })).toHaveAttribute('href', '/perfil/mis-pedidos');
     await user.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
 
     expect(await screen.findByText('Pagina de inicio')).toBeInTheDocument();
@@ -104,7 +112,7 @@ describe('MobileNav', () => {
 
   it('cierra el menú con Escape', async () => {
     const user = userEvent.setup();
-    vi.mocked(authApi.me).mockResolvedValue(maria);
+    vi.mocked(authApi.me).mockResolvedValue({ ...maria, role: 'ADMINISTRADOR' });
     renderNav();
 
     await user.click(await screen.findByRole('button', { name: 'Cuenta' }));
