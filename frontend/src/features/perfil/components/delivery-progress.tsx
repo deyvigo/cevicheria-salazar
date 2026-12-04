@@ -43,8 +43,9 @@ export function DeliveryProgress({ status, type, size = 'sm' }: DeliveryProgress
                   }`}
                 />
               </div>
+              {/* Five labels don't fit under the dots on a phone; the heading above already names the current step */}
               <span
-                className={`px-1 text-center text-body-sm break-words ${
+                className={`sr-only text-center text-body-sm break-words sm:not-sr-only sm:px-1 ${
                   index <= current ? 'font-bold text-ink' : 'text-ink-muted'
                 }`}
               >
