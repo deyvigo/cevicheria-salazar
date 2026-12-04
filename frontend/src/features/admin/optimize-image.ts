@@ -9,10 +9,10 @@ export class UnreadableImageError extends Error {
 }
 
 /**
- * Re-encodes a photo as WebP no wider than MAX_WIDTH. Falls back to the original file whenever the browser cannot
+ * Re-encodes a photo as WebP no wider than maxWidth. Falls back to the original file whenever the browser cannot
  * produce a smaller WebP; only a file the browser cannot decode at all is rejected.
  */
-export async function optimizeImage(file: File): Promise<File> {
+export async function optimizeImage(file: File, maxWidth = MAX_WIDTH): Promise<File> {
   if (typeof createImageBitmap !== 'function') return file;
 
   let bitmap: ImageBitmap;
@@ -24,7 +24,7 @@ export async function optimizeImage(file: File): Promise<File> {
   }
 
   try {
-    const scale = bitmap.width > MAX_WIDTH ? MAX_WIDTH / bitmap.width : 1;
+    const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
     const width = Math.round(bitmap.width * scale);
     const height = Math.round(bitmap.height * scale);
     // HTMLCanvasElement rather than OffscreenCanvas, which older Safari versions lack

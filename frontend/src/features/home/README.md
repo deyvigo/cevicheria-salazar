@@ -5,12 +5,4 @@ Página de inicio (`/`):
 
 ## Fotos del hero
 
-Viven en `frontend/public/hero/` como `hero-N-1200.webp` y `hero-N-2000.webp` (WebP, calidad 72). Para cambiarlas basta reemplazar esos archivos con el mismo nombre y tamaño aproximado; el orden es el de `hero-slides.ts`.
-
-Todas son de [Unsplash](https://unsplash.com) bajo la [licencia de Unsplash](https://unsplash.com/license): uso comercial gratuito, sin atribución obligatoria.
-
-| Archivo  | Foto                                                         | Autor                                                          |
-| -------- | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| `hero-1` | [Ceviche peruano](https://unsplash.com/photos/YmC1_EP6TJQ)   | [Pirata Studio Film](https://unsplash.com/@piratastudiofilm)   |
-| `hero-2` | [Ceviche de pescado](https://unsplash.com/photos/7YXOqZDhhG0) | [Silvia Trigo](https://unsplash.com/@silvinhatrigo)            |
-| `hero-3` | [Ceviche de camarones](https://unsplash.com/photos/mFmI0dHyF7k) | [Yasmine Duchesne](https://unsplash.com/@y_duchesne)        |
+Se guardan en Garage y se administran desde el panel, en **Carrusel de inicio** (agregar, quitar y ordenar, de 1 a 8 fotos). El hero las lee de `GET /api/hero-slides`, cada una en dos anchos (1200 y 2000 px) para el `srcset`. En desarrollo y en el servidor de prueba, el carrusel empieza con las 3 fotos de ejemplo de `seed-images/hero/` (créditos en `seed-images/CREDITS.md`); en producción empieza vacío.
