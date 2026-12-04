@@ -53,11 +53,12 @@ services:
       AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY:-}
       AWS_DEFAULT_REGION: garage
     volumes:
-      - ./seed-images/products:/seed:ro
+      - ./seed-images/products:/seed/products:ro
+      - ./seed-images/hero:/seed/hero:ro
     # No --delete: the bucket also holds images uploaded from /admin.
     # --size-only: git rewrites file mtimes on clone, checkout and pull, which would re-upload every unchanged photo
     command: >-
-      --endpoint-url http://garage:3900 s3 sync /seed s3://${STORAGE_BUCKET:-platos}/seed-images/products/
+      --endpoint-url http://garage:3900 s3 sync /seed s3://${STORAGE_BUCKET:-platos}/seed-images/
       --content-type image/webp --size-only --no-progress
     restart: "no"
 

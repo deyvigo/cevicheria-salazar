@@ -84,3 +84,13 @@ Fotos de los platos de ejemplo de desarrollo (`products/`), tomadas de Wikimedia
 | `tiradito-clasico-1.webp` | franzconde | CC BY 2.0 | [Dos tiraditos.jpg](https://commons.wikimedia.org/wiki/File:Dos_tiraditos.jpg) |
 | `tiradito-clasico-2.webp` | Manuel González Olaechea | CC BY 3.0 | [Tiradito.jpg](https://commons.wikimedia.org/wiki/File:Tiradito.jpg) |
 | `tiradito-clasico-3.webp` | Ministerio  de la Producción | Public domain | [Cadena peruana de supermercados se une a la campaña “MarPez” de PRODUCE para ofrecer todos los martes del año filetes de pescado hasta con 30% de descuento (40256343733).jpg](https://commons.wikimedia.org/wiki/File:Cadena_peruana_de_supermercados_se_une_a_la_campa%C3%B1a_%E2%80%9CMarPez%E2%80%9D_de_PRODUCE_para_ofrecer_todos_los_martes_del_a%C3%B1o_filetes_de_pescado_hasta_con_30%25_de_descuento_(40256343733).jpg) |
+
+## Carrusel de inicio
+
+Fotos de ejemplo del carrusel (`hero/`), en dos anchos cada una (`hero-N-1200.webp` y `hero-N-2000.webp`, WebP calidad 72). Son de [Unsplash](https://unsplash.com) bajo la [licencia de Unsplash](https://unsplash.com/license): uso comercial gratuito, sin atribución obligatoria.
+
+| Archivo | Autor | Licencia | Origen |
+| --- | --- | --- | --- |
+| `hero-1` | [Pirata Studio Film](https://unsplash.com/@piratastudiofilm) | Unsplash | [Ceviche peruano](https://unsplash.com/photos/YmC1_EP6TJQ) |
+| `hero-2` | [Silvia Trigo](https://unsplash.com/@silvinhatrigo) | Unsplash | [Ceviche de pescado](https://unsplash.com/photos/7YXOqZDhhG0) |
+| `hero-3` | [Yasmine Duchesne](https://unsplash.com/@y_duchesne) | Unsplash | [Ceviche de camarones](https://unsplash.com/photos/mFmI0dHyF7k) |
