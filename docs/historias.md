@@ -105,6 +105,7 @@ El carrito no requiere cuenta. El inicio de sesión se exige recién al realizar
 | HU-59 | Como cliente, quiero que en mi celular la pestaña Cuenta abra una pantalla con mis datos, mis direcciones, mis pedidos y el cierre de sesión, y que cada sección use todo el ancho, para gestionar mi cuenta sin menús apretados. | Media     |
 | HU-60 | Como cliente, quiero ver Mi información en mi celular con cada dato debajo de su etiqueta y botones a todo el ancho, para leer mis datos completos y editarlos sin apretar la pantalla. | Media     |
 | HU-61 | Como cliente, quiero que en mi celular el botón para agregar una dirección ocupe todo el ancho y que todas mis direcciones tengan sus botones en el mismo lugar, para tocarlos con facilidad. | Baja      |
+| HU-62 | Como cliente, quiero ver Mis pedidos y el detalle de cada pedido en mi celular con tarjetas compactas, el progreso a todo el ancho, una paginación que quepa en una fila y montos sin cortes, para revisar mis pedidos sin desplazarme tanto. | Media     |
 | HU-51 | Como visitante o cliente, quiero presentar un reclamo o una queja desde la tienda con una Hoja de Reclamación virtual, enlazada en el pie de página, y recibir una copia por correo, para hacer valer mis derechos como consumidor. | Alta      |
 | HU-56 | Como visitante o cliente, quiero llenar la Hoja de Reclamación y leer su constancia desde mi celular sin textos apretados, para presentar mi reclamo desde cualquier lugar. | Media     |
 
