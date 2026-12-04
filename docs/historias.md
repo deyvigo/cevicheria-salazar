@@ -102,6 +102,7 @@ El carrito no requiere cuenta. El inicio de sesión se exige recién al realizar
 | HU-27 | Como cliente, quiero repetir un pedido anterior para ahorrar tiempo.                                                               | Baja      |
 | HU-40 | Como cliente, quiero entrar a Mis pedidos desde el menú de mi nombre y abrir un pedido con un clic para ver su detalle completo (platos, entrega, pago y estado) sin salir de mi perfil. | Media     |
 | HU-48 | Como cliente, quiero que cada correo sobre el estado de mi pedido me muestre una línea con los pasos que ya pasó y los que faltan, para saber en qué punto está sin abrir la web. | Media     |
+| HU-59 | Como cliente, quiero que en mi celular la pestaña Cuenta abra una pantalla con mis datos, mis direcciones, mis pedidos y el cierre de sesión, y que cada sección use todo el ancho, para gestionar mi cuenta sin menús apretados. | Media     |
 | HU-51 | Como visitante o cliente, quiero presentar un reclamo o una queja desde la tienda con una Hoja de Reclamación virtual, enlazada en el pie de página, y recibir una copia por correo, para hacer valer mis derechos como consumidor. | Alta      |
 | HU-56 | Como visitante o cliente, quiero llenar la Hoja de Reclamación y leer su constancia desde mi celular sin textos apretados, para presentar mi reclamo desde cualquier lugar. | Media     |
 
