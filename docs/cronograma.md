@@ -153,7 +153,7 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 
 **Objetivo del sprint:** que el Cliente reciba la confirmación de su pedido, con su número y un correo de confirmación, como paso final del checkout, y que el Administrador vea los pedidos en el panel, con actualización en tiempo real, y cambie su etapa de entrega. El resto del backlog del sprint se define en su Sprint Planning.
 
-El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47) mejorar los correos de estado del pedido (HU-48) dar estilo al correo de recuperación de contraseña (HU-49) agregar un pie de página a la tienda (HU-50) sumar el Libro de Reclamaciones virtual (HU-51) atender sus reclamos desde el panel (HU-52) adaptar a móvil la navegación y la página de inicio (HU-53) la carta (HU-54) el detalle de plato (HU-55) el Libro de Reclamaciones (HU-56) el carrito y el checkout (HU-57) las notificaciones (HU-58) el perfil del cliente (HU-59) y sus secciones Mi información (HU-60) Mis direcciones (HU-61) y Mis pedidos (HU-62); la revisión y la retrospectiva pasan al 04/12.
+El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47) mejorar los correos de estado del pedido (HU-48) dar estilo al correo de recuperación de contraseña (HU-49) agregar un pie de página a la tienda (HU-50) sumar el Libro de Reclamaciones virtual (HU-51) atender sus reclamos desde el panel (HU-52) adaptar a móvil la navegación y la página de inicio (HU-53) la carta (HU-54) el detalle de plato (HU-55) el Libro de Reclamaciones (HU-56) el carrito y el checkout (HU-57) las notificaciones (HU-58) el perfil del cliente (HU-59) y sus secciones Mi información (HU-60) Mis direcciones (HU-61) y Mis pedidos (HU-62) y editar los datos del negocio desde el panel (HU-63); la revisión y la retrospectiva pasan al 04/12.
 
 ### Elementos del backlog incluidos
 
@@ -187,6 +187,7 @@ El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las
 | HU-60 | Mi información en móvil: cada dato debajo de su etiqueta y botones a todo el ancho | Usuario | Media     | 4      | ✓     |
 | HU-61 | Mis direcciones en móvil: botón "Agregar dirección" a todo el ancho y botones de cada tarjeta siempre a la derecha | Usuario | Baja      | 4      | ✓     |
 | HU-62 | Mis pedidos y detalle del pedido en móvil: tarjetas compactas, progreso legible, paginación en una fila y montos sin cortes | Usuario | Media     | 4      | ✓     |
+| HU-63 | Datos del negocio (pie de página, Hoja de Reclamación y correo de avisos) editables desde el panel | Usuario | Media     | 4      |       |
 
 ### Eventos Scrum
 
