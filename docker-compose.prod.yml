@@ -5,6 +5,8 @@ services:
   api:
     # Published by .github/workflows/backend.yml: latest or sha-<commit>
     image: ghcr.io/deyvigo/cevicheria-salazar/api:${API_IMAGE_TAG:-latest}
+    # The tag stays the same between releases, so without this a deploy keeps the cached image
+    pull_policy: always
     restart: unless-stopped
     env_file: .env
     depends_on:
@@ -57,6 +59,7 @@ services:
   garage-init:
     # Published by .github/workflows/infra-images.yml; idempotent, so it runs on every up -d and exits
     image: ghcr.io/deyvigo/cevicheria-salazar/garage-init:${INFRA_IMAGE_TAG:-latest}
+    pull_policy: always
     restart: "no"
     depends_on:
       - garage

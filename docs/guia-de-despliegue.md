@@ -184,7 +184,7 @@ La rama `deploy` es la que corre en producción. Los tests corren en GitHub Acti
 1. Verificar en `develop` lo que se publica (`./mvnw test`, `pnpm test --run`, `pnpm build`).
 2. Abrir un PR de `develop` hacia `deploy` y mergearlo.
 3. Frontend: Cloudflare Pages compila y publica solo al mergear.
-4. Backend: cuando el workflow de la rama `deploy` termina en verde, en el VPS `git pull` (rama `deploy`, por los archivos de Compose y Garage), `docker compose pull` y `docker compose up -d` (los archivos los toma de `COMPOSE_FILE`). Las migraciones Flyway se aplican al arrancar.
+4. Backend: cuando el workflow de la rama `deploy` termina en verde, en el VPS `git pull` (rama `deploy`, por los archivos de Compose y Garage), `docker compose pull` y `docker compose up -d` (los archivos los toma de `COMPOSE_FILE`). Las migraciones Flyway se aplican al arrancar. `api`, `garage-init` y `seed-images` llevan `pull_policy: always`, así que `up -d` ya descarga la última imagen aunque la etiqueta (`latest`) no cambie; por eso basta con el botón **Deploy** en herramientas como Dokploy, que solo ejecutan `up -d`. `postgres` no lo lleva, para que la base no se reinicie sola cuando se publique una imagen nueva: se actualiza a propósito con `docker compose pull postgres`.
 5. Si los cambios añaden variables de entorno, agregarlas antes al `.env` del VPS; sin ellas la API puede no arrancar. Garage no necesita pasos manuales: `garage-init` corre solo en cada `up -d`.
 
 ## Frontend en Cloudflare Pages

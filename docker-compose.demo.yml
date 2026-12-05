@@ -7,6 +7,7 @@ services:
 
   seed-images:
     image: ghcr.io/deyvigo/cevicheria-salazar/seed-images:${INFRA_IMAGE_TAG:-latest}
+    pull_policy: always
     restart: "no"
     depends_on:
       garage-init:
