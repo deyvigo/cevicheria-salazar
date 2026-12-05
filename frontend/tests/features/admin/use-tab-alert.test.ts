@@ -4,7 +4,7 @@ import { useTabAlert } from '@/features/admin/use-tab-alert';
 
 describe('useTabAlert', () => {
   beforeEach(() => {
-    document.head.innerHTML = '<title>Salazar SAC</title><link rel="icon" href="/favicon.svg" />';
+    document.head.innerHTML = '<title>Salazar SAC</title><link rel="icon" href="/favicon.ico" />';
     // jsdom has no canvas
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
@@ -34,6 +34,6 @@ describe('useTabAlert', () => {
     rerender({ count: 2 });
 
     // Without a canvas the title still changes and the icon is left alone
-    expect(document.querySelector('link[rel~="icon"]')?.getAttribute('href')).toBe('/favicon.svg');
+    expect(document.querySelector('link[rel~="icon"]')?.getAttribute('href')).toBe('/favicon.ico');
   });
 });
