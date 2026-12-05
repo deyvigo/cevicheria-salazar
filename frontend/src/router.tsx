@@ -1,6 +1,9 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { Layout } from '@/components/layout';
+import { AdminBusinessPage } from '@/features/admin/admin-business-page';
+import { AdminHeroPage } from '@/features/admin/admin-hero-page';
 import { AdminCategoriesPage } from '@/features/admin/admin-categories-page';
+import { AdminComplaintsPage } from '@/features/admin/admin-complaints-page';
 import { AdminCouponsPage } from '@/features/admin/admin-coupons-page';
 import { AdminDeliveryZonesPage } from '@/features/admin/admin-delivery-zones-page';
 import { AdminOrdersPage } from '@/features/admin/admin-orders-page';
@@ -27,9 +30,10 @@ import { HomePage } from '@/features/home/home-page';
 import { MyAddressesPage } from '@/features/perfil/my-addresses-page';
 import { MyOrdersPage } from '@/features/perfil/my-orders-page';
 import { OrderDetailPage } from '@/features/perfil/order-detail-page';
+import { ComplaintPage } from '@/features/reclamos/complaint-page';
 import { MyInformationPage } from '@/features/perfil/my-information-page';
-import { PROFILE_SECTIONS } from '@/features/perfil/profile-sections';
 import { ProfileGuard } from '@/features/perfil/profile-guard';
+import { ProfileIndex } from '@/features/perfil/profile-index';
 import { ProfileLayout } from '@/features/perfil/profile-layout';
 import { ProfileNotFound } from '@/features/perfil/profile-not-found';
 
@@ -42,6 +46,7 @@ export const router = createBrowserRouter([
       { path: '/menu/:category', element: <CatalogPage /> },
       { path: '/products/:id', element: <ProductDetailPage /> },
       { path: '/cart', element: <CartPage /> },
+      { path: '/libro-de-reclamaciones', element: <ComplaintPage /> },
       {
         path: '/checkout/direcciones',
         element: (
@@ -73,7 +78,7 @@ export const router = createBrowserRouter([
           {
             element: <ProfileLayout />,
             children: [
-              { index: true, element: <Navigate to={`/perfil/${PROFILE_SECTIONS[0].path}`} replace /> },
+              { index: true, element: <ProfileIndex /> },
               { path: 'mi-informacion', element: <MyInformationPage /> },
               { path: 'mis-direcciones', element: <MyAddressesPage /> },
               { path: 'mis-pedidos', element: <MyOrdersPage /> },
@@ -98,8 +103,11 @@ export const router = createBrowserRouter([
           { path: 'zonas-delivery', element: <AdminDeliveryZonesPage /> },
           { path: 'pedidos', element: <AdminOrdersPage /> },
           { path: 'cupones', element: <AdminCouponsPage /> },
+          { path: 'reclamos', element: <AdminComplaintsPage /> },
           { path: 'reportes', element: <AdminReportsPage /> },
-          ...ADMIN_SECTIONS.filter((section) => !['categorias', 'platos', 'zonas-delivery', 'pedidos', 'cupones', 'reportes'].includes(section.path)).map((section) => ({
+          { path: 'carrusel', element: <AdminHeroPage /> },
+          { path: 'datos-del-negocio', element: <AdminBusinessPage /> },
+          ...ADMIN_SECTIONS.filter((section) => !['categorias', 'platos', 'zonas-delivery', 'pedidos', 'cupones', 'reclamos', 'reportes', 'carrusel', 'datos-del-negocio'].includes(section.path)).map((section) => ({
             path: section.path,
             element: <AdminSectionPage title={section.label} />,
           })),

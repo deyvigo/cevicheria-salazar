@@ -14,14 +14,14 @@ interface AddressCardProps {
 export function AddressCard({ address, onEdit, onDelete, leaving = false }: AddressCardProps) {
   return (
     <Card
-      className={`flex flex-wrap items-start justify-between gap-4 transition-opacity duration-250 ease-out ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+      className={`flex items-start gap-4 transition-opacity duration-250 ease-out ${leaving ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <h2 className="font-display text-ink text-title-sm break-words">{address.label}</h2>
         <p className="text-body text-ink break-words">{address.address}</p>
         {address.reference ? <p className="text-body-sm text-ink-muted break-words">{address.reference}</p> : null}
       </div>
-      <div className="flex gap-3">
+      <div className="flex flex-none gap-3">
         <IconButton
           onClick={onEdit}
           aria-label={`Editar ${address.label}`}

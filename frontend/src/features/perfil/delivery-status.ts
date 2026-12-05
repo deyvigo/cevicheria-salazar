@@ -8,7 +8,7 @@ export interface Milestone {
 // The customer follows five milestones; LISTO_PARA_ENVIO is kitchen-only and reads as still preparing
 export function milestonesFor(type: OrderDeliveryType): Milestone[] {
   return [
-    { status: 'PENDIENTE', label: 'Pendiente' },
+    { status: 'PENDIENTE', label: 'Recibido' },
     { status: 'CONFIRMADO', label: 'Confirmado' },
     { status: 'EN_PREPARACION', label: 'Preparando' },
     type === 'RECOJO'
@@ -33,9 +33,9 @@ export function isNegativeStatus(status: DeliveryStatus): boolean {
 export function customerMessage(status: DeliveryStatus, type: OrderDeliveryType): string {
   switch (status) {
     case 'PENDIENTE':
-      return 'Recibimos tu pedido, esperando confirmación';
+      return 'Hemos recibido tu pedido, esperando confirmación';
     case 'CONFIRMADO':
-      return 'El restaurante aceptó tu pedido';
+      return 'Hemos aceptado tu pedido';
     case 'EN_PREPARACION':
     case 'LISTO_PARA_ENVIO':
       return 'Estamos preparando tu pedido';

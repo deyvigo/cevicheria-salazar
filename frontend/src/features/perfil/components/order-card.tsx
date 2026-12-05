@@ -21,10 +21,19 @@ export function orderTitle(names: string[]): string {
 export function OrderCard({ order, page = 1 }: { order: OrderSummary; page?: number }) {
   const [cancelling, setCancelling] = useState(false);
   const negative = isNegativeStatus(order.deliveryStatus);
+  const cancellable = order.deliveryStatus === 'PENDIENTE';
 
   return (
-    <Card className="relative grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
-      <div className="min-w-0">
+    // Areas instead of plain columns: on mobile the price shares the first row with the title and the cancel button
+    // drops to its own full-width row; on desktop the three columns stay as before
+    <Card
+      className={`relative grid items-center gap-x-4 gap-y-3 grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_1fr] sm:gap-y-2 ${
+        cancellable
+          ? "[grid-template-areas:'title_price'_'progress_progress'_'cancel_cancel'] sm:[grid-template-areas:'title_progress_price'_'title_progress_cancel']"
+          : "[grid-template-areas:'title_price'_'progress_progress'] sm:[grid-template-areas:'title_progress_price']"
+      }`}
+    >
+      <div className="min-w-0 self-start [grid-area:title] sm:self-center">
         <h2 className="font-display text-ink line-clamp-2 text-title-sm break-words">
           <Link
             to={`/perfil/mis-pedidos/${order.id}`}
@@ -37,7 +46,7 @@ export function OrderCard({ order, page = 1 }: { order: OrderSummary; page?: num
         </h2>
         <p className="text-body-sm text-ink-muted">{order.code}</p>
       </div>
-      <div className="w-full max-w-44 justify-self-start sm:justify-self-center">
+      <div className="w-full [grid-area:progress] sm:max-w-44 sm:justify-self-center">
         {negative ? (
           <NegativeStatusNotice
             status={order.deliveryStatus}
@@ -54,15 +63,19 @@ export function OrderCard({ order, page = 1 }: { order: OrderSummary; page?: num
           </>
         )}
       </div>
-      <div className="sm:text-right">
+      <div className={`self-start text-right [grid-area:price] ${cancellable ? 'sm:self-end' : 'sm:self-center'}`}>
         <p className="font-display text-ink text-price">{formatPrice(order.total)}</p>
         <p className="text-body-sm text-ink-muted">{dateFormat.format(new Date(order.purchasedAt))}</p>
-        {order.deliveryStatus === 'PENDIENTE' ? (
-          <Button variant="outline" className="relative z-10 mt-2" onClick={() => setCancelling(true)}>
-            Cancelar pedido
-          </Button>
-        ) : null}
       </div>
+      {cancellable ? (
+        <Button
+          variant="outline"
+          className="relative z-10 w-full [grid-area:cancel] sm:w-auto sm:self-start sm:justify-self-end"
+          onClick={() => setCancelling(true)}
+        >
+          Cancelar pedido
+        </Button>
+      ) : null}
       <CancelOrderDialog order={cancelling ? order : null} onClose={() => setCancelling(false)} />
     </Card>
   );

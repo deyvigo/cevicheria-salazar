@@ -7,14 +7,18 @@ import { formatPrice } from '@/features/catalogo/format';
 import { useFeaturedProducts } from '@/features/home/use-featured-products';
 
 const SLOTS = 5;
-const TILE = 'relative overflow-hidden rounded-lg aspect-square';
-const LARGE = 'col-span-2 aspect-[4/3] lg:row-span-2 lg:aspect-auto';
+// Below lg the tiles form a horizontal snap carousel; from lg they sit in the bento grid
+function tileClass(large: boolean) {
+  return `relative w-60 flex-none snap-start overflow-hidden rounded-lg aspect-[4/5] lg:w-auto ${
+    large ? 'lg:col-span-2 lg:row-span-2 lg:aspect-auto' : 'lg:aspect-square'
+  }`;
+}
 
 function Tile({ product, large }: { product: FeaturedProduct; large: boolean }) {
   const addable = { id: product.id, name: product.name, available: product.available, stock: product.stock };
 
   return (
-    <article className={`${TILE} ${large ? LARGE : ''} group bg-surface-celeste shadow-sm`}>
+    <article className={`${tileClass(large)} group bg-surface-celeste shadow-sm`}>
       <DishImage
         src={product.imageUrl}
         alt=""
@@ -46,7 +50,11 @@ function Tile({ product, large }: { product: FeaturedProduct; large: boolean }) 
 }
 
 function Grid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:grid-rows-2">{children}</div>;
+  return (
+    <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-4 lg:grid-rows-2 lg:overflow-visible lg:px-0 lg:pb-0">
+      {children}
+    </div>
+  );
 }
 
 export function FeaturedBento() {
@@ -74,7 +82,7 @@ export function FeaturedBento() {
             <div
               key={index}
               data-testid="featured-skeleton"
-              className={`${TILE} ${index === 0 ? LARGE : ''} animate-pulse bg-surface-celeste motion-reduce:animate-none`}
+              className={`${tileClass(index === 0)} animate-pulse bg-surface-celeste motion-reduce:animate-none`}
             />
           ))}
         </Grid>

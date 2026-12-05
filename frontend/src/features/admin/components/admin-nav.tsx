@@ -52,6 +52,12 @@ const SECTION_ICONS: Record<(typeof ADMIN_SECTIONS)[number]['path'] | typeof ADM
       <path d="M9 4h6v3H9zM9 12h6M9 16h6" />
     </>
   ),
+  reclamos: (
+    <>
+      <path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V5Z" />
+      <path d="M12 7v4M12 14h.01" />
+    </>
+  ),
   cupones: (
     <>
       <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z" />
@@ -61,6 +67,20 @@ const SECTION_ICONS: Record<(typeof ADMIN_SECTIONS)[number]['path'] | typeof ADM
     </>
   ),
   reportes: <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />,
+  carrusel: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.5" />
+      <path d="m21 15-5-5-8 9" />
+    </>
+  ),
+  'datos-del-negocio': (
+    <>
+      <path d="M3 9 5 4h14l2 5" />
+      <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" />
+      <path d="M5 12v8h14v-8M10 20v-5h4v5" />
+    </>
+  ),
   'mi-informacion': PERSON_ICON_PATHS,
 };
 

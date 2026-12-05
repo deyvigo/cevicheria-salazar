@@ -36,6 +36,8 @@ spring:
 
 server:
   port: 8080
+  # Behind Traefik the client address arrives in X-Forwarded-For; trusted only from private (proxy) addresses
+  forward-headers-strategy: native
 
 app:
   cors:
@@ -61,6 +63,15 @@ app:
     payment-ttl: 30m
     expiry-grace: 2m
     expiry-check-interval: 60s
+  complaints:
+    max-requests: 5
+    request-window: 1h
+  # Only used until an administrator saves the business settings from the panel
+  business:
+    complaints-email: ${APP_COMPLAINTS_EMAIL:}
+    legal-name: ${APP_BUSINESS_LEGAL_NAME:}
+    ruc: ${APP_BUSINESS_RUC:}
+    address: ${APP_BUSINESS_ADDRESS:}
   password-reset:
     token-ttl: 30m
     max-requests: 3

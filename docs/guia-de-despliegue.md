@@ -95,9 +95,18 @@ SMTP_FROM=
 MP_ACCESS_TOKEN=<access token de Mercado Pago>
 MP_WEBHOOK_SECRET=<clave secreta del webhook>
 APP_PUBLIC_API_URL=https://api.cevicheria-salazar.site
+
+# Opcionales: solo valores iniciales hasta que se guarde "Datos del negocio" en el panel
+APP_COMPLAINTS_EMAIL=<correo del negocio que recibe los reclamos>
+APP_BUSINESS_LEGAL_NAME="<razón social>"
+APP_BUSINESS_RUC=<RUC>
+APP_BUSINESS_ADDRESS="<dirección>"
 ```
 
 Notas:
+
+- El carrusel de la página de inicio empieza sin fotos en producción: hay que subir las primeras desde el panel, en **Carrusel de inicio** (HU-64). Mientras tanto, el hero se ve con su fondo oscuro, el título y el acceso a la carta.
+- Los datos del negocio (pie de página y Hoja de Reclamación) y el correo que recibe el aviso de cada hoja del Libro de Reclamaciones se editan en el panel, en **Datos del negocio** (HU-63). `APP_COMPLAINTS_EMAIL` y `APP_BUSINESS_*` solo se usan mientras esa sección no se haya guardado nunca (los valores con espacios van entre comillas dobles); después ya no tienen efecto. Sin correo, las hojas se guardan y el consumidor recibe su copia, pero el negocio no recibe el aviso. La API limita los envíos por IP usando `X-Forwarded-For` de Traefik (`server.forward-headers-strategy: native`).
 
 - `COMPOSE_FILE` hace que `docker compose` combine la base con el override de Traefik sin repetir `-f docker-compose.prod.yml -f docker-compose.traefik.yml` en cada comando. `API_DOMAIN`, `MEDIA_DOMAIN` y `TRAEFIK_CERT_RESOLVER` solo los usa ese override.
 - `SERVER_FORWARD_HEADERS_STRATEGY=framework` es imprescindible: sin él, detrás de un proxy inverso Spring arma el `redirect_uri` de Google con `http://` y Google lo rechaza.
@@ -149,7 +158,7 @@ El workflow `.github/workflows/infra-images.yml` construye tres imágenes peque�
 |---|---|---|
 | `ghcr.io/deyvigo/cevicheria-salazar/garage-init` | `docker/garage/init/` | Inicializa Garage al arrancar |
 | `ghcr.io/deyvigo/cevicheria-salazar/postgis` | `docker/postgres/` | PostgreSQL 16 con PostGIS (la oficial no publica arm64, y el servidor ya no la compila) |
-| `ghcr.io/deyvigo/cevicheria-salazar/seed-images` | `seed-images/` | Fotos de ejemplo y su sincronización con Garage (solo demo) |
+| `ghcr.io/deyvigo/cevicheria-salazar/seed-images` | `seed-images/` | Fotos de ejemplo (platos y carrusel) y su sincronización con Garage (solo demo) |
 
 Igual que con la API, la primera vez cada paquete queda privado: hacerlos públicos en **Packages > (paquete) > Package settings > Change visibility**.
 
@@ -158,7 +167,7 @@ Igual que con la API, la primera vez cada paquete queda privado: hacerlos públi
 Un servidor de prueba usa las mismas imágenes y suma el override `docker-compose.demo.yml`, que:
 
 - activa el perfil `demo` de la API (`SPRING_PROFILES_ACTIVE=prod,demo`): conserva la configuración de producción y solo agrega los datos de ejemplo (platos, zonas de delivery y cupones de `db/dev`);
-- levanta `seed-images`, que espera a `garage-init` y sube las fotos de `seed-images/products/` al bucket (`s3 sync --size-only`, sin borrar lo que se haya subido desde `/admin`).
+- levanta `seed-images`, que espera a `garage-init` y sube las fotos de `seed-images/products/` y `seed-images/hero/` (carrusel de inicio) al bucket (`s3 sync --size-only`, sin borrar lo que se haya subido desde `/admin`).
 
 En el `.env` del servidor de prueba:
 
@@ -187,8 +196,9 @@ La rama `deploy` es la que corre en producción. Los tests corren en GitHub Acti
    - Directorio de salida: `dist`
 3. Variable de entorno: `VITE_API_URL=https://api.cevicheria-salazar.site/api` (se fija en la compilación, hay que recompilar si cambia).
 4. Opcional: `VITE_MAP_TILE_URL` si no se usa OpenStreetMap.
-5. Tras el primer despliegue, Pages entrega una URL `<proyecto>.pages.dev`. En el proyecto, ir a **Custom domains > Set up a custom domain** y escribir `cevicheria-salazar.site`.
-6. Como el DNS está en Cloudflare, Pages crea el registro del dominio raíz por su cuenta, valida el dominio y emite el certificado; suele tardar unos minutos.
+5. Los datos del negocio ya no son variables del frontend: se cargan desde la API (ver **Datos del negocio** en el panel). Si el proyecto tenía `VITE_BUSINESS_*`, se pueden borrar; el teléfono y el horario que estaban ahí hay que escribirlos una vez en el panel.
+6. Tras el primer despliegue, Pages entrega una URL `<proyecto>.pages.dev`. En el proyecto, ir a **Custom domains > Set up a custom domain** y escribir `cevicheria-salazar.site`.
+7. Como el DNS está en Cloudflare, Pages crea el registro del dominio raíz por su cuenta, valida el dominio y emite el certificado; suele tardar unos minutos.
 
 ## Protección con Cloudflare (fase posterior)
 

@@ -12,6 +12,7 @@ import com.salazar.api.catalogo.Product;
 import com.salazar.api.catalogo.ProductImage;
 import com.salazar.api.catalogo.ProductRepository;
 import com.salazar.api.catalogo.ProductSpecifications;
+import com.salazar.api.catalogo.StorageCleanup;
 import com.salazar.api.catalogo.dto.PageResponse;
 import com.salazar.api.common.exception.FieldInvalidException;
 import com.salazar.api.common.exception.ProductNotFoundException;
@@ -29,8 +30,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -201,38 +200,4 @@ public class AdminProductService {
     private record UploadedFile(byte[] data, ImageType type) {}
 
     private record Slot(Long imageId, UploadedFile file) {}
-
-    /**
-     * Keeps storage consistent with the database: objects uploaded by a transaction that rolls back are removed,
-     * and objects of images dropped from a dish are removed only once the change is committed.
-     */
-    static final class StorageCleanup implements TransactionSynchronization {
-        private final ImageStorage storage;
-        private final List<String> uploaded = new ArrayList<>();
-        private final List<String> removed = new ArrayList<>();
-
-        private StorageCleanup(ImageStorage storage) {
-            this.storage = storage;
-        }
-
-        static StorageCleanup register(ImageStorage storage) {
-            StorageCleanup cleanup = new StorageCleanup(storage);
-            TransactionSynchronizationManager.registerSynchronization(cleanup);
-            return cleanup;
-        }
-
-        void deleteIfRolledBack(String path) {
-            uploaded.add(path);
-        }
-
-        void deleteAfterCommit(String path) {
-            removed.add(path);
-        }
-
-        @Override
-        public void afterCompletion(int status) {
-            List<String> toDelete = status == STATUS_COMMITTED ? removed : uploaded;
-            toDelete.forEach(storage::deleteQuietly);
-        }
-    }
 }

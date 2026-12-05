@@ -471,24 +471,24 @@ describe('CartPage', () => {
       vi.mocked(cartApi.getProductsByIds).mockResolvedValue([product(1)]);
     });
 
-    it('como visitante muestra cinco pasos con "Carrito de compras" como actual', async () => {
+    it('como visitante muestra cinco pasos con "Carrito" como actual', async () => {
       renderCart();
 
       const nav = await screen.findByRole('navigation', { name: 'Pasos de la compra' });
       const items = within(nav).getAllByRole('listitem');
       expect(items).toHaveLength(5);
-      expect(within(nav).getByText('Inicio de sesión')).toBeInTheDocument();
+      expect(within(nav).getByText('Ingreso')).toBeInTheDocument();
       expect(items[0]).toHaveAttribute('aria-current', 'step');
       expect(items.filter((li) => li.hasAttribute('aria-current'))).toHaveLength(1);
     });
 
-    it('con sesión iniciada muestra cuatro pasos, sin "Inicio de sesión"', async () => {
+    it('con sesión iniciada muestra cuatro pasos, sin "Ingreso"', async () => {
       vi.mocked(authApi.me).mockResolvedValue(maria);
       renderCart();
 
       const nav = await screen.findByRole('navigation', { name: 'Pasos de la compra' });
       expect(within(nav).getAllByRole('listitem')).toHaveLength(4);
-      expect(within(nav).queryByText('Inicio de sesión')).not.toBeInTheDocument();
+      expect(within(nav).queryByText('Ingreso')).not.toBeInTheDocument();
     });
 
     it('no se muestra mientras se verifica la sesión', async () => {

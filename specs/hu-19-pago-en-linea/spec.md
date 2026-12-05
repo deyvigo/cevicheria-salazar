@@ -50,7 +50,7 @@ El cliente ve ambos códigos en la pantalla de resultado cuando el pedido está 
 
 Ruta `/checkout/resultado?pedido={id}`, a la que Mercado Pago devuelve al cliente. Muestra el indicador de pasos con **¡Listo!** resaltado y consulta al backend el estado real del pedido (no se fía de lo que traiga la URL).
 
-- **Pagado**: "Recibimos tu pago" con el **código de pedido** y el **código de entrega** (con la indicación "Díselo al repartidor al recibir tu pedido", o "al recoger" con Recojo); el carrito del cliente se vacía. El detalle completo y el correo de confirmación son de HU-21.
+- **Pagado**: "Hemos recibido tu pago" con el **código de pedido** y el **código de entrega** (con la indicación "Díselo al repartidor al recibir tu pedido", o "al recoger" con Recojo); el carrito del cliente se vacía. El detalle completo y el correo de confirmación son de HU-21.
 - **Pendiente** (el aviso de Mercado Pago aún no llegó, o el medio de pago tarda, como el efectivo): "Estamos confirmando tu pago". La pantalla consulta el estado cada pocos segundos durante un tiempo acotado y, si no se resuelve, indica que le avisaremos y deja ver el pedido; el carrito no se vacía hasta que el pedido esté pagado.
 - **Rechazado o cancelado**: mensaje de que el pago no se completó, con un enlace para volver al carrito y reintentar (el estado del checkout se pierde al salir hacia Mercado Pago, por lo que no se puede volver directo al paso Pago). Se muestra con el pedido cancelado o con el último pago rechazado. El mensaje detallado y cambiar de método son de HU-22.
 
@@ -101,7 +101,7 @@ Ruta `/checkout/resultado?pedido={id}`, a la que Mercado Pago devuelve al client
 
 ### Resultado
 
-- **Dado** que vuelvo de Mercado Pago con el pedido ya pagado, **cuando** se muestra el resultado, **entonces** veo "Recibimos tu pago" con el código de pedido y el código de entrega, y mi carrito queda vacío.
+- **Dado** que vuelvo de Mercado Pago con el pedido ya pagado, **cuando** se muestra el resultado, **entonces** veo "Hemos recibido tu pago" con el código de pedido y el código de entrega, y mi carrito queda vacío.
 - **Dado** que vuelvo antes de que llegue el aviso, **cuando** se muestra el resultado, **entonces** veo "Estamos confirmando tu pago", la pantalla se actualiza sola cuando el pedido cambia de estado y mi carrito sigue intacto hasta entonces.
 - **Dado** que vuelvo con el pedido cancelado o con su último pago rechazado, **cuando** se muestra el resultado, **entonces** veo que el pago no se completó y puedo volver al carrito.
 - **Dado** que abro `/checkout/resultado?pedido=` con el id de un pedido de otro cliente o inexistente, **cuando** carga, **entonces** veo que no se encontró el pedido, sin revelar si existe.
@@ -170,7 +170,7 @@ Ruta `/checkout/resultado?pedido={id}`, a la que Mercado Pago devuelve al client
 La historia se cerró con las pruebas automáticas en verde y el pago probado en local hasta Mercado Pago. Faltan estas comprobaciones, que requieren el backend publicado (Mercado Pago no alcanza `localhost`) y que se hacen con credenciales de prueba y luego con la cuenta real:
 
 - **Configuración**: `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` y `APP_PUBLIC_API_URL` (`https://api.cevicheria-salazar.site`) en el `.env` del VPS; webhook del panel con la URL `https://api.cevicheria-salazar.site/api/pagos/mercadopago/webhook`, evento "Pagos" (`payment`) y la clave secreta igual a `MP_WEBHOOK_SECRET`; migración `V10` aplicada al arrancar.
-- **Pago aprobado de punta a punta**: pagar con un comprador de prueba y la tarjeta con titular `APRO`; el webhook responde `200` (visible en "Notificaciones enviadas" del panel), el pedido pasa a `PAGADO` y la pantalla de resultado muestra "Recibimos tu pago" con el código de pedido y el de entrega, y el carrito se vacía.
+- **Pago aprobado de punta a punta**: pagar con un comprador de prueba y la tarjeta con titular `APRO`; el webhook responde `200` (visible en "Notificaciones enviadas" del panel), el pedido pasa a `PAGADO` y la pantalla de resultado muestra "Hemos recibido tu pago" con el código de pedido y el de entrega, y el carrito se vacía.
 - **Vuelta automática**: con la URL `https` el botón de Mercado Pago devuelve solo al cliente a `/checkout/resultado` (`auto_return`).
 - **Pago rechazado** (titular `OTHE`): el pedido sigue pendiente, el cliente puede reintentar con otro medio, y la pantalla de resultado no dice que pagó.
 - **Cancelar y volver sin pagar**: el resultado muestra "Estamos confirmando tu pago" y luego "Tu pago sigue en proceso"; el pedido vence a los 30 minutos y repone el stock.

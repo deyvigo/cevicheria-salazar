@@ -37,11 +37,11 @@ export function Notification({ variant, title, message, onClose, action }: Notif
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
-      className={`flex w-full max-w-[380px] ${message || action ? 'items-start' : 'items-center'} gap-3 rounded-lg border p-4 shadow-md ${VARIANT_CLASSES[variant]}`}
+      className={`flex w-full max-w-[380px] ${message || action ? 'items-start' : 'items-center'} gap-2.5 rounded-lg border p-3 shadow-md md:gap-3 md:p-4 ${VARIANT_CLASSES[variant]}`}
     >
-      <img src={VARIANT_ICON[variant]} alt="" className="h-10 w-10 flex-none" />
+      <img src={VARIANT_ICON[variant]} alt="" className="h-8 w-8 flex-none md:h-10 md:w-10" />
       <div className="min-w-0 flex-1">
-        <p className="font-display text-title-sm text-ink">{title}</p>
+        <p className="font-display text-label text-ink md:text-title-sm">{title}</p>
         {message ? <p className="mt-0.5 text-body-sm text-ink-muted">{message}</p> : null}
         {action ? <div className="mt-1">{action}</div> : null}
       </div>

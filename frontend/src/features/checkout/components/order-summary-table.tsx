@@ -17,7 +17,7 @@ export function OrderSummaryTable({ order }: { order: Order }) {
               <th scope="col" className="px-4 py-2 text-center font-bold">
                 Cant.
               </th>
-              <th scope="col" className="px-4 py-2 text-right font-bold">
+              <th scope="col" className="hidden px-4 py-2 text-right font-bold sm:table-cell">
                 Precio
               </th>
               <th scope="col" className="px-4 py-2 text-right font-bold">
@@ -30,8 +30,8 @@ export function OrderSummaryTable({ order }: { order: Order }) {
               <tr key={item.productId} className="border-t border-border">
                 <td className="px-4 py-2">{item.name}</td>
                 <td className="px-4 py-2 text-center">{item.quantity}</td>
-                <td className="px-4 py-2 text-right">{formatPrice(item.unitPrice)}</td>
-                <td className="px-4 py-2 text-right">{formatPrice(item.lineTotal)}</td>
+                <td className="hidden px-4 py-2 text-right whitespace-nowrap sm:table-cell">{formatPrice(item.unitPrice)}</td>
+                <td className="px-4 py-2 text-right whitespace-nowrap">{formatPrice(item.lineTotal)}</td>
               </tr>
             ))}
           </tbody>

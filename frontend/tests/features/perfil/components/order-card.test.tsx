@@ -61,7 +61,7 @@ describe('OrderCard', () => {
     vi.mocked(orderApi.cancelMyOrder).mockResolvedValue();
     renderCard({ ...order, deliveryStatus: 'PENDIENTE' });
 
-    expect(screen.getByText('Recibimos tu pedido, esperando confirmación')).toBeInTheDocument();
+    expect(screen.getByText('Hemos recibido tu pedido, esperando confirmación')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancelar pedido' }));
     await user.click(within(screen.getByRole('dialog', { name: 'Cancelar pedido' })).getByRole('button', { name: 'Cancelar pedido' }));
 

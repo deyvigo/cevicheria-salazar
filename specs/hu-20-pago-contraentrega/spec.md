@@ -71,7 +71,7 @@ Con **Contraentrega** elegida, el botón principal pasa a **Confirmar pedido** y
 
 ### Resultado
 
-- **Dado** que se creó mi pedido contraentrega, **cuando** llego a la pantalla de resultado, **entonces** veo "Recibimos tu pedido" con el código de pedido, el código de entrega (con la indicación "Díselo al repartidor al recibir tu pedido", o "al recoger" con Recojo), el medio con el que pagaré y, con Efectivo y monto, "Pagarás con S/ 100.00 (vuelto S/ 15.00)".
+- **Dado** que se creó mi pedido contraentrega, **cuando** llego a la pantalla de resultado, **entonces** veo "Hemos recibido tu pedido" con el código de pedido, el código de entrega (con la indicación "Díselo al repartidor al recibir tu pedido", o "al recoger" con Recojo), el medio con el que pagaré y, con Efectivo y monto, "Pagarás con S/ 100.00 (vuelto S/ 15.00)".
 - **Dado** que se creó mi pedido contraentrega, **cuando** llego al resultado, **entonces** mi carrito queda vacío (a diferencia del pago en línea, no hay nada que esperar).
 - **Dado** que recargo la pantalla de resultado, **cuando** carga, **entonces** veo el estado actual del pedido con el mismo detalle.
 - **Dado** el pedido contraentrega de otro cliente o inexistente, **cuando** lo consulto, **entonces** veo que no se encontró, sin revelar si existe.

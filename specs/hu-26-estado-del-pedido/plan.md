@@ -20,7 +20,7 @@
 - **`Order`**: `moveDelivery(expected, to, reason)` reemplaza `advanceDelivery`; fija `deliveryReason`, `deliveryUpdatedAt` y `refundStatus` (`PENDIENTE` si pasa a `RECHAZADO`/`CANCELADO` con `status = PAGADO`); `markRefunded()`.
 - **`OrderLifecycleService.changeDelivery`**: bloquea el pedido y sus platos, mueve el estado, repone stock en `RECHAZADO`/`CANCELADO` (reutiliza `release` sin tocar `status` de pago), publica `OrderChangedEvent(UPDATED)` y `OrderDeliveryChangedEvent`. `OrderService.cancelOwn` valida dueño y `PENDIENTE`.
 - **`OrderDeliveryNotificationListener`** (`AFTER_COMMIT` + `@Async`) envía el correo de hito con `MailService.sendOrderStatusEmail` y `OrderStatusMail`.
-- **`OrderConfirmationService`**: etiqueta de los 10 estados; el correo de compra dice "Recibimos tu pedido, esperando confirmación".
+- **`OrderConfirmationService`**: etiqueta de los 10 estados; el correo de compra dice "Hemos recibido tu pedido, esperando confirmación".
 - **`AdminOrderQuery`/`AdminOrderFilter`/`AdminOrderRow`/`AdminOrderDetail`**: nuevos estados, orden por flujo, filtro de reembolso, `deliveryReason` y `refundStatus`.
 
 ### Base de datos

@@ -19,7 +19,11 @@ public class ImageStorage {
 
     /** Stores the image under a generated key and returns that key (the value kept in product_images.path). */
     public String upload(byte[] data, ImageType type) {
-        String key = "products/" + UUID.randomUUID() + "." + type.extension();
+        return upload(data, type, "products");
+    }
+
+    public String upload(byte[] data, ImageType type, String folder) {
+        String key = folder + "/" + UUID.randomUUID() + "." + type.extension();
         s3Client.putObject(
                 PutObjectRequest.builder()
                         .bucket(properties.bucket())

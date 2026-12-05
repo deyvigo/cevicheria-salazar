@@ -40,6 +40,7 @@ backend/
     │   │   ├── carrito/            # E3 — HU-12 a HU-16, HU-35
     │   │   ├── pedidos/            # E4 — HU-17 a HU-22 (checkout y seguimiento)
     │   │   ├── perfil/             # E5 — HU-23 a HU-27
+    │   │   ├── reclamos/           # E5 — HU-51 (Libro de Reclamaciones)
     │   │   ├── admin/              # E6 — HU-28 a HU-34 (reusa servicios de catalogo/pedidos con rol ADMIN)
     │   │   └── common/
     │   │       ├── security/      # SecurityConfig, JwtService, JwtAuthFilter, OAuth2SuccessHandler
@@ -87,6 +88,7 @@ frontend/
     │   ├── carrito/
     │   ├── checkout/
     │   ├── perfil/
+    │   ├── reclamos/
     │   └── admin/
     └── components/          # wrappers de Button/Input/Card/Dialog/Notification, con utilities de Tailwind
 ```

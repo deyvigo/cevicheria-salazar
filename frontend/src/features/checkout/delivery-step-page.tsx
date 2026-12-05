@@ -15,10 +15,12 @@ import { useCheckoutStore } from '@/features/checkout/checkout-store';
 import { useDeliveryCost } from '@/features/checkout/use-delivery-cost';
 import { AddressDialog } from '@/features/perfil/components/address-dialog';
 import { useAddresses } from '@/features/perfil/use-addresses';
+import { useScrollToTop } from '@/lib/use-scroll-to-top';
 
 const PHONE_PATTERN = /^9[0-9]{8}$/;
 
 export function DeliveryStepPage() {
+  useScrollToTop();
   const { user } = useAuth();
   const navigate = useNavigate();
   const items = useCartStore((state) => state.items);
@@ -59,7 +61,7 @@ export function DeliveryStepPage() {
   const canContinue = phoneValid && (!isDelivery || (hasSelection && cost.data?.covered === true));
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-6 md:py-8">
       <h1 className="font-display text-title-lg text-ink">Entrega</h1>
       <CheckoutStepper currentStep="delivery" isAuthenticated={user !== null && !startedAsVisitor} />
       <div className="grid items-start gap-6 md:grid-cols-[1fr_20rem]">
@@ -102,7 +104,7 @@ export function DeliveryStepPage() {
             onChange={(event) => setContactPhone(event.target.value)}
           />
         </div>
-        <aside className="sticky top-24 border-l border-border pl-6">
+        <aside className="border-t border-border pt-6 md:sticky md:top-24 md:border-t-0 md:border-l md:pt-0 md:pl-6">
           <OrderSummary summary={summary} delivery={delivery}>
             <div className="flex flex-col gap-3">
               <Button className="w-full" disabled={!canContinue} onClick={() => void navigate('/checkout/pago')}>

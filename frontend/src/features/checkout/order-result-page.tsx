@@ -8,6 +8,7 @@ import { CheckoutStepper } from '@/features/checkout/components/checkout-stepper
 import { OrderConfirmation } from '@/features/checkout/components/order-confirmation';
 import { useCheckoutStore } from '@/features/checkout/checkout-store';
 import { useOrder } from '@/features/checkout/use-order';
+import { useScrollToTop } from '@/lib/use-scroll-to-top';
 
 // Past this the page stops asking and tells the customer they will be notified
 export const ORDER_WAIT_LIMIT_MS = 2 * 60 * 1000;
@@ -16,6 +17,7 @@ const linkClass =
   'text-button text-ink underline focus-visible:shadow-focus focus-visible:outline-none';
 
 export function OrderResultPage() {
+  useScrollToTop();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const rawId = searchParams.get('pedido');
@@ -38,7 +40,7 @@ export function OrderResultPage() {
   }, [status]);
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-6 md:py-8">
       <h1 className="font-display text-title-lg text-ink">Tu pedido</h1>
       <CheckoutStepper currentStep="done" isAuthenticated />
       <Body id={id} order={order} waitedTooLong={waitedTooLong} email={user?.email ?? null} />

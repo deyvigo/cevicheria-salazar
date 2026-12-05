@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { useCallback } from 'react';
+import { useCallback, useLayoutEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams, useViewTransitionState } from 'react-router-dom';
 import { ProductPurchase } from '@/features/carrito/components/product-purchase';
 import { AvailabilityBadge } from '@/features/catalogo/components/availability-badge';
@@ -25,6 +25,11 @@ export function ProductDetailPage() {
   const focusHeading = useCallback((element: HTMLHeadingElement | null) => {
     element?.focus({ preventScroll: true });
   }, []);
+
+  // Instant and before paint: the router keeps the menu's scroll, and the view transition snapshots the new page right away
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [location.key]);
 
   const navigate = useNavigate();
   const from = (location.state as { from?: string } | null)?.from;
@@ -60,7 +65,7 @@ export function ProductDetailPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-6">
+    <main className="mx-auto w-full max-w-6xl px-6 py-4 md:py-6">
       <Link
         to={backTo}
         state={{ restoreScroll: true }}
@@ -70,18 +75,18 @@ export function ProductDetailPage() {
           event.preventDefault();
           navigate(-1);
         }}
-        className="mb-4 inline-flex min-h-12 items-center gap-1 rounded-md text-button text-ink focus-visible:shadow-focus focus-visible:outline-none"
+        className="mb-2 inline-flex min-h-12 items-center gap-1 rounded-md text-button text-ink focus-visible:shadow-focus focus-visible:outline-none"
       >
         <ChevronLeftIcon strokeWidth={2.5} />
         <span className="underline">Volver</span>
       </Link>
       {!product ? (
-        <div aria-busy="true" className="grid grid-cols-[3fr_2fr] gap-8">
+        <div aria-busy="true" className="grid gap-6 md:grid-cols-[3fr_2fr] md:gap-8">
           <div className="aspect-square animate-pulse rounded-lg bg-surface-celeste" />
           <div className="h-48 animate-pulse rounded-lg bg-surface-celeste" />
         </div>
       ) : (
-        <div className="grid grid-cols-[3fr_2fr] gap-8">
+        <div className="grid gap-6 md:grid-cols-[3fr_2fr] md:gap-8">
           <ProductGallery images={product.images} name={product.name} transitioning={transitioning} />
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
@@ -110,8 +115,8 @@ export function ProductDetailPage() {
               {formatPrice(product.price)}
             </p>
             <p className="text-body whitespace-pre-line text-ink">{product.description}</p>
-            {/* Pinned to the bottom of the column, level with the thumbnails */}
-            <div className="mt-auto">
+            {/* Pinned to the bottom of the column, level with the thumbnails; on mobile it simply follows the description */}
+            <div className="mt-2 md:mt-auto">
               <ProductPurchase
                 product={product}
                 ctaStyle={sharedName('cta', transitioning)}

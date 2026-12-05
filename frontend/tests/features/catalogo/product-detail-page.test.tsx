@@ -247,6 +247,15 @@ describe('ProductDetailPage', () => {
     expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeEnabled();
   });
 
+  it('abre arriba de la página aunque el listado estuviera desplazado', () => {
+    vi.mocked(catalogApi.getProduct).mockReturnValue(new Promise(() => {}));
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    renderAt('/products/7');
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    scrollTo.mockRestore();
+  });
+
   it('sin listado de origen, "Volver" va a la categoría del plato', async () => {
     vi.mocked(catalogApi.getProduct).mockResolvedValue(DETAIL);
     renderAt('/products/7');

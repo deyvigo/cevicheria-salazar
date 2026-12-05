@@ -71,8 +71,8 @@ export function CatalogPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl items-start gap-6 px-6 py-6">
-      <aside className="sticky top-6 w-56 flex-none">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-6 md:flex-row md:items-start md:gap-6">
+      <aside className="sticky top-0 z-20 -mx-6 bg-bg px-6 py-2 md:top-6 md:mx-0 md:w-56 md:flex-none md:bg-transparent md:p-0">
         <CategoryList categories={categories.data ?? []} activeSlug={category} searchTerm={query} />
       </aside>
       <section className="min-w-0 flex-1">
@@ -85,7 +85,12 @@ export function CatalogPage() {
             {data && data.totalItems > 0 ? (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-body text-ink-muted">
-                  Mostrando {from}-{to} de {data.totalItems} elementos
+                  <span className="hidden md:inline">
+                    Mostrando {from}-{to} de {data.totalItems} elementos
+                  </span>
+                  <span className="md:hidden">
+                    {from}-{to} de {data.totalItems}
+                  </span>
                 </p>
                 <SortSelect value={sort} onChange={(next) => updateParams(1, next)} />
               </div>

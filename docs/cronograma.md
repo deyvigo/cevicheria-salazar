@@ -153,7 +153,7 @@ Duración de cada sprint: 3 semanas (lunes a viernes). Historias en [historias.m
 
 **Objetivo del sprint:** que el Cliente reciba la confirmación de su pedido, con su número y un correo de confirmación, como paso final del checkout, y que el Administrador vea los pedidos en el panel, con actualización en tiempo real, y cambie su etapa de entrega. El resto del backlog del sprint se define en su Sprint Planning.
 
-El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47); la revisión y la retrospectiva pasan al 04/12.
+El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las fotos de los platos al subirlas (HU-47) mejorar los correos de estado del pedido (HU-48) dar estilo al correo de recuperación de contraseña (HU-49) agregar un pie de página a la tienda (HU-50) sumar el Libro de Reclamaciones virtual (HU-51) atender sus reclamos desde el panel (HU-52) adaptar a móvil la navegación y la página de inicio (HU-53) la carta (HU-54) el detalle de plato (HU-55) el Libro de Reclamaciones (HU-56) el carrito y el checkout (HU-57) las notificaciones (HU-58) el perfil del cliente (HU-59) y sus secciones Mi información (HU-60) Mis direcciones (HU-61) y Mis pedidos (HU-62) editar los datos del negocio desde el panel (HU-63) y administrar las fotos del carrusel de inicio (HU-64); la revisión y la retrospectiva pasan al 04/12.
 
 ### Elementos del backlog incluidos
 
@@ -172,6 +172,23 @@ El sprint se extendió una semana (semana 4, 30/11 – 04/12) para optimizar las
 | HU-45 | Imagen principal (hero) de la página de inicio, con carrusel de fotos              | Usuario | Media     | 3      | ✓     |
 | HU-46 | Platos más vendidos en la página de inicio (bento con relleno)                    | Usuario | Media     | 3      | ✓     |
 | HU-47 | Optimizar las fotos de los platos al subirlas (WebP, hasta 1200 px de ancho)       | Usuario | Media     | 4      | ✓     |
+| HU-48 | Mostrar en los correos del pedido una línea de pasos con íconos y el detalle del pedido (Recibido y Entregado/Recogido) | Usuario | Media     | 4      | ✓     |
+| HU-49 | Dar al correo de recuperación de contraseña el mismo diseño que los demás correos, con un botón para crear la nueva contraseña | Usuario | Baja      | 4      | ✓     |
+| HU-50 | Pie de página en las pantallas de la tienda, con "Sobre nosotros" y los datos del negocio | Usuario | Media     | 4      | ✓     |
+| HU-51 | Libro de Reclamaciones virtual: hoja pública con constancia y copia por correo, enlazada desde el pie de página | Usuario | Alta      | 4      | ✓     |
+| HU-52 | Reclamos en el panel de administración: tabla con plazo de respuesta, detalle y respuesta por correo | Usuario | Alta      | 4      | ✓     |
+| HU-53 | Navegación y página de inicio en móvil: barra inferior, encabezado compacto, escala tipográfica móvil y favoritos en carrusel | Usuario | Alta      | 4      | ✓     |
+| HU-54 | La carta en móvil: categorías en chips, orden compacto y platos en dos columnas | Usuario | Alta      | 4      | ✓     |
+| HU-55 | El detalle de plato en móvil: una columna con foto, datos y compra, y reseñas sin desbordes | Usuario | Alta      | 4      | ✓     |
+| HU-56 | El Libro de Reclamaciones en móvil: formulario y constancia a todo el ancho | Usuario | Media     | 4      | ✓     |
+| HU-57 | El carrito y el checkout en móvil: resumen debajo, platos en dos filas, pasos compactos y tabla del pedido sin precio unitario | Usuario | Alta      | 4      | ✓     |
+| HU-58 | Notificaciones compactas y centradas en móvil, y scroll al inicio al navegar desde la barra inferior o el pie | Usuario | Media     | 4      | ✓     |
+| HU-59 | Mi cuenta en móvil: la pestaña Cuenta abre una pantalla con las secciones del perfil, y cada sección a todo el ancho con "Volver" | Usuario | Media     | 4      | ✓     |
+| HU-60 | Mi información en móvil: cada dato debajo de su etiqueta y botones a todo el ancho | Usuario | Media     | 4      | ✓     |
+| HU-61 | Mis direcciones en móvil: botón "Agregar dirección" a todo el ancho y botones de cada tarjeta siempre a la derecha | Usuario | Baja      | 4      | ✓     |
+| HU-62 | Mis pedidos y detalle del pedido en móvil: tarjetas compactas, progreso legible, paginación en una fila y montos sin cortes | Usuario | Media     | 4      | ✓     |
+| HU-63 | Datos del negocio (pie de página, Hoja de Reclamación y correo de avisos) editables desde el panel | Usuario | Media     | 4      | ✓     |
+| HU-64 | Fotos del carrusel de inicio en Garage, administrables desde el panel (agregar, quitar y ordenar arrastrando) | Usuario | Media     | 4      | ✓     |
 
 ### Eventos Scrum
 
